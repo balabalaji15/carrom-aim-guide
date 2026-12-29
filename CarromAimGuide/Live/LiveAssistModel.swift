@@ -48,6 +48,7 @@ final class LiveAssistModel: ObservableObject {
     @Published private(set) var summaryText: String = ""
     @Published private(set) var pieceCount: Int = 0
     @Published private(set) var boardDetected: Bool = false
+    @Published private(set) var isBoardLocked: Bool = false
     @Published private(set) var analysisCount: Int = 0
     @Published private(set) var cameraDenied: Bool = false
     /// Aspect ratio (width / height) of the live frames, used to size the monitor.
@@ -83,6 +84,7 @@ final class LiveAssistModel: ObservableObject {
     // Protected by stateLock so camera frames never pile up behind Vision or compositing.
     private var isAnalyzing = false
     private var isCompositing = false
+    private var lockedQuadNormalized: BoardQuad?
 
     // Processing-queue-only state.
     private var latestAnalysis: LiveAnalysisResult?
@@ -354,7 +356,34 @@ final class LiveAssistModel: ObservableObject {
         stateLock.lock()
         isAnalyzing = false
         isCompositing = false
+        lockedQuadNormalized = nil
         stateLock.unlock()
+        DispatchQueue.main.async { [weak self] in
+            self?.isBoardLocked = false
+        }
+    }
+
+    /// Freezes the currently detected board outline so Live Assist tracks only coins & striker
+    /// inside that exact board region (faster and stops the outline from jumping around).
+    func toggleBoardLock() {
+        if isBoardLocked {
+            stateLock.lock()
+            lockedQuadNormalized = nil
+            stateLock.unlock()
+            isBoardLocked = false
+            statusMessage = "Board unlocked — searching for the full board again."
+        } else {
+            processingQueue.async { [weak self] in
+                guard let self, let quad = self.latestAnalysis?.quadNormalized else { return }
+                self.stateLock.lock()
+                self.lockedQuadNormalized = quad
+                self.stateLock.unlock()
+                DispatchQueue.main.async { [weak self] in
+                    self?.isBoardLocked = true
+                    self?.statusMessage = "Board locked — tracking coins inside this locked board live."
+                }
+            }
+        }
     }
 
     /// Processing queue only.
@@ -373,8 +402,16 @@ final class LiveAssistModel: ObservableObject {
             if canAnalyze {
                 lastAnalysisTime = now
                 let previous = latestAnalysis
+                stateLock.lock()
+                let locked = lockedQuadNormalized
+                stateLock.unlock()
                 analysisQueue.async { [weak self] in
-                    let result = FrameAnalyzer.analyze(pixelBuffer: pixelBuffer, settings: settings, previous: previous)
+                    let result = FrameAnalyzer.analyze(
+                        pixelBuffer: pixelBuffer,
+                        settings: settings,
+                        previous: previous,
+                        lockedQuadNormalized: locked
+                    )
                     self?.processingQueue.async { [weak self] in
                         guard let self, self.pipelineToken == token else { return }
                         self.latestAnalysis = result

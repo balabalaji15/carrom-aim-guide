@@ -52,7 +52,8 @@ enum FrameAnalyzer {
     static func analyze(
         pixelBuffer: CVPixelBuffer,
         settings: AimSettings,
-        previous: LiveAnalysisResult?
+        previous: LiveAnalysisResult?,
+        lockedQuadNormalized: BoardQuad? = nil
     ) -> LiveAnalysisResult {
         let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
         let extent = ciImage.extent
@@ -79,9 +80,20 @@ enum FrameAnalyzer {
         let image = UIImage(cgImage: cgImage)
         let imageSize = Vec2(Double(cgImage.width), Double(cgImage.height))
 
-        // 1. Board outline: fresh detection first, previous outline second.
-        let detection = VisionBoardDetector.detect(in: image)
-        let quad = detection.quad ?? previous?.quadNormalized?.scaled(to: imageSize)
+        // 1. Board outline: when locked, keep tracking strictly inside the locked board quad
+        //    (skips expensive rectangle/document segmentation so live assist stays fast and stable).
+        let freshQuad: BoardQuad?
+        let usedLocked: Bool
+        if let lockedQuadNormalized {
+            freshQuad = nil
+            usedLocked = true
+        } else {
+            freshQuad = VisionBoardDetector.detect(in: image).quad
+            usedLocked = false
+        }
+        let quad = lockedQuadNormalized?.scaled(to: imageSize)
+            ?? freshQuad
+            ?? previous?.quadNormalized?.scaled(to: imageSize)
 
         guard let quad, let geometry = BoardGeometry(quad: quad) else {
             return LiveAnalysisResult(
@@ -130,7 +142,7 @@ enum FrameAnalyzer {
             coins: coins,
             recommendations: recommendations,
             primary: primary,
-            boardDetected: detection.quad != nil,
+            boardDetected: usedLocked || freshQuad != nil,
             aspect: aspect,
             analyzedSize: targetSize,
             summary: summary

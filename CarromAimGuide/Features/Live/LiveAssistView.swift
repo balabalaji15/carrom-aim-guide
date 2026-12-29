@@ -187,9 +187,20 @@ struct LiveAssistView: View {
             }
 
             if isSessionActive {
-                SecondaryButton(title: "Stop live session", systemImage: "stop.fill", tint: Theme.danger) {
-                    model.stop()
-                    Haptics.tap()
+                HStack(spacing: 10) {
+                    SecondaryButton(
+                        title: model.isBoardLocked ? "Unlock board" : "Lock board",
+                        systemImage: model.isBoardLocked ? "lock.open.fill" : "lock.fill",
+                        tint: model.isBoardLocked ? Theme.cyan : Theme.lime,
+                        isEnabled: model.boardDetected || model.isBoardLocked
+                    ) {
+                        model.toggleBoardLock()
+                        Haptics.select()
+                    }
+                    SecondaryButton(title: "Stop", systemImage: "stop.fill", tint: Theme.danger) {
+                        model.stop()
+                        Haptics.tap()
+                    }
                 }
             } else {
                 PrimaryButton(title: "Start \(model.mode.title)", systemImage: startIcon) {

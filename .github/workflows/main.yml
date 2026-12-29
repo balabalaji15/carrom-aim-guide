@@ -13,19 +13,26 @@ permissions:
 jobs:
   build:
     name: Build and Test
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: List and select Xcode
+    - name: List and select Xcode (prefer Xcode 27 for iOS 27 SDK)
       run: |
         ls -d /Applications/Xcode*.app || true
-        if [ -d /Applications/Xcode.app ]; then
+        SELECTED=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+        if [ -z "$SELECTED" ]; then
+          SELECTED=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -n 1 || true)
+        fi
+        if [ -n "$SELECTED" ]; then
+          sudo xcode-select -s "$SELECTED"
+        elif [ -d /Applications/Xcode.app ]; then
           sudo xcode-select -s /Applications/Xcode.app
         fi
         xcodebuild -version
+        xcodebuild -showsdks | grep -i iphoneos || true
 
     - name: Run Engine Package Tests
       run: |
@@ -76,12 +83,13 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
+        XCODE_VER=$(xcodebuild -version | head -n 1)
         gh release delete latest --yes || true
         git tag -f latest
         git push -f origin latest
         gh release create latest CarromAimGuide-unsigned.ipa \
           --title "Carrom Aim Guide (Unsigned IPA)" \
-          --notes "Built automatically on macOS with Xcode 16.4. Install on iPhone 13 using Sideloadly or AltStore." \
+          --notes "Built automatically on macOS with ${XCODE_VER}. Install on iPhone 13 using Sideloadly or AltStore." \
           --latest
 
     - name: Upload unsigned IPA artifact
