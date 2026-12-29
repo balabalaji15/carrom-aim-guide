@@ -1,6 +1,7 @@
 import Foundation
 import CoreMedia
 import CoreVideo
+#if canImport(ScreenCaptureKit)
 @preconcurrency import ScreenCaptureKit
 
 /// Lifecycle of a user-authorized full-display capture session.
@@ -164,3 +165,4 @@ final class ScreenCaptureController: NSObject, SCContentSharingPickerObserver, S
         }
     }
 }
+#endif

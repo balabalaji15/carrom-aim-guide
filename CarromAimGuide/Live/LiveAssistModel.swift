@@ -163,9 +163,11 @@ final class LiveAssistModel: ObservableObject {
         let token = UUID()
         runToken = token
 
+        #if canImport(ScreenCaptureKit)
         if #available(iOS 27.0, *), let controller = screenController as? ScreenCaptureController {
             controller.stop()
         }
+        #endif
         screenController = nil
         cameraController?.stop()
         cameraController = nil
@@ -195,6 +197,7 @@ final class LiveAssistModel: ObservableObject {
     // MARK: - Starting each mode
 
     private func startScreenAssist(token: UUID) {
+        #if canImport(ScreenCaptureKit)
         guard #available(iOS 27.0, *) else {
             status = .failed
             errorMessage = "Screen Assist needs iOS 27 or later on this device. Use Camera Assist instead."
@@ -224,6 +227,11 @@ final class LiveAssistModel: ObservableObject {
         statusMessage = "Opening the system content picker…"
         _ = pipManager.prepareIfNeeded()
         controller.start()
+        #else
+        status = .failed
+        errorMessage = "Screen Assist requires the iOS 27 SDK (ScreenCaptureKit), which is not included in this build. Use Camera Assist instead."
+        statusMessage = "Screen Assist unavailable."
+        #endif
     }
 
     private func startCameraAssist(token: UUID) {
@@ -278,6 +286,7 @@ final class LiveAssistModel: ObservableObject {
 
     // MARK: - Screen capture callbacks
 
+    #if canImport(ScreenCaptureKit)
     @available(iOS 27.0, *)
     private func handleScreenPhase(_ phase: ScreenCapturePhase, token: UUID) {
         guard runToken == token else { return }
@@ -298,6 +307,7 @@ final class LiveAssistModel: ObservableObject {
             }
         }
     }
+    #endif
 
     private func handleScreenError(_ message: String, token: UUID) {
         guard runToken == token else { return }
