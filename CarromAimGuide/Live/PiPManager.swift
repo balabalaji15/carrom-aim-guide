@@ -110,7 +110,7 @@ final class PiPManager: NSObject, ObservableObject, AVPictureInPictureController
             timebaseOut: &createdTimebase
         )
         if status == noErr, let createdTimebase {
-            CMTimebaseSetRate(createdTimebase, 1.0)
+            CMTimebaseSetRate(createdTimebase, rate: 1.0)
             displayLayer.controlTimebase = createdTimebase
             timebase = createdTimebase
         }
