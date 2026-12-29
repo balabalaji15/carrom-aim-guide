@@ -60,10 +60,10 @@ enum FrameAnalyzer {
         let aspect = Double(extent.width / extent.height)
         let minScale: CGFloat = 1.0
         let scale = min(minScale, analysisMaxDimension / max(extent.width, extent.height))
-        let minTarget: Double = 2.0
+        let minTarget: CGFloat = 2.0
         let targetSize = CGSize(
-            width: CGFloat(max(minTarget, (extent.width * scale).rounded())),
-            height: CGFloat(max(minTarget, (extent.height * scale).rounded()))
+            width: max(minTarget, (extent.width * scale).rounded()),
+            height: max(minTarget, (extent.height * scale).rounded())
         )
         let normalised = ciImage
             .transformed(by: CGAffineTransform(translationX: -extent.origin.x, y: -extent.origin.y))
