@@ -13,13 +13,13 @@ final class FrameCompositor {
     struct Output {
         /// Annotated frame for the in-app monitor and the PiP display layer.
         let image: UIImage
-        /// BGRA pixel buffer containing the same frame, ready for `PiPManager`.
-        let pixelBuffer: CVPixelBuffer
+        /// BGRA pixel buffer containing the same frame, ready for `PiPManager` (only created when requested).
+        let pixelBuffer: CVPixelBuffer?
         let pixelSize: CGSize
     }
 
-    /// Longest side of the composited output, in pixels. Small enough for low-latency PiP updates.
-    static let maxOutputDimension: CGFloat = 820
+    /// Longest side of the composited output, in pixels. Keeps live Camera/PiP smooth and low-latency.
+    static let maxOutputDimension: CGFloat = 640
 
     private let ciContext = CIContext(options: [.cacheIntermediates: false])
     private let colorSpace = CGColorSpaceCreateDeviceRGB()
@@ -33,7 +33,8 @@ final class FrameCompositor {
     func composite(
         frame pixelBuffer: CVPixelBuffer,
         analysis: LiveAnalysisResult,
-        settings: AimSettings
+        settings: AimSettings,
+        includePixelBuffer: Bool = true
     ) -> Output? {
         let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
         let extent = ciImage.extent
@@ -70,11 +71,16 @@ final class FrameCompositor {
             drawBanner(in: cg, size: outSize, analysis: analysis, unit: unit)
         }
 
-        guard let outCG = image.cgImage,
-              let buffer = makePixelBuffer(width: outWidth, height: outHeight) else { return nil }
-        let outputRect = CGRect(x: 0, y: 0, width: CGFloat(outWidth), height: CGFloat(outHeight))
-        ciContext.render(CIImage(cgImage: outCG), to: buffer, bounds: outputRect, colorSpace: colorSpace)
-        return Output(image: image, pixelBuffer: buffer, pixelSize: outSize)
+        // Skip the extra CVPixelBuffer copy for Camera Assist (only PiP Screen Assist needs it).
+        var outBuffer: CVPixelBuffer?
+        if includePixelBuffer,
+           let outCG = image.cgImage,
+           let buffer = makePixelBuffer(width: outWidth, height: outHeight) {
+            let outputRect = CGRect(x: 0, y: 0, width: CGFloat(outWidth), height: CGFloat(outHeight))
+            ciContext.render(CIImage(cgImage: outCG), to: buffer, bounds: outputRect, colorSpace: colorSpace)
+            outBuffer = buffer
+        }
+        return Output(image: image, pixelBuffer: outBuffer, pixelSize: outSize)
     }
 
     // MARK: - Guide overlay

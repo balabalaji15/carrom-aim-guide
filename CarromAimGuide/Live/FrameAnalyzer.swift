@@ -41,7 +41,8 @@ struct LiveAnalysisResult {
 enum FrameAnalyzer {
 
     /// Frames are downscaled so the long side is at most this many pixels before analysis.
-    static let analysisMaxDimension: CGFloat = 1024
+    /// 640px keeps live Vision detection ~2.5× faster than 1024px with minimal accuracy loss.
+    static let analysisMaxDimension: CGFloat = 640
 
     private static let ciContext = CIContext(options: [.cacheIntermediates: false])
 

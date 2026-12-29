@@ -30,7 +30,7 @@ final class CameraAssistController: NSObject, AVCaptureVideoDataOutputSampleBuff
     private var isConfigured = false
     private var isStarting = false
     private var wantsRunning = false
-    private let minimumFrameInterval: CFTimeInterval = 1.0 / 10.0
+    private let minimumFrameInterval: CFTimeInterval = 1.0 / 24.0
     private var lastForwardTime: CFTimeInterval = 0
 
     // MARK: - Permission

@@ -72,12 +72,17 @@ final class LiveAssistModel: ObservableObject {
     // MARK: - Pipeline state
 
     private let processingQueue = DispatchQueue(label: "com.carromguide.live.pipeline", qos: .userInitiated)
+    private let analysisQueue = DispatchQueue(label: "com.carromguide.live.analysis", qos: .utility)
     private let stateLock = NSLock()
     private var settingsSnapshot = AimSettings()
     /// Invalidates callbacks from a previous session. Main thread only.
     private var runToken = UUID()
     /// Token of the session currently allowed to process frames. Processing queue only.
     private var pipelineToken: UUID?
+
+    // Protected by stateLock so camera frames never pile up behind Vision or compositing.
+    private var isAnalyzing = false
+    private var isCompositing = false
 
     // Processing-queue-only state.
     private var latestAnalysis: LiveAnalysisResult?
@@ -88,10 +93,10 @@ final class LiveAssistModel: ObservableObject {
     // Main-thread-only state.
     private var hasMonitorImage = false
 
-    // Timing
-    private let analysisInterval: CFTimeInterval = 0.42   // ≈ 2.4 analyses per second
-    private let compositeInterval: CFTimeInterval = 0.12  // ≈ 8 composited frames per second
-    private let previewInterval: CFTimeInterval = 0.28    // ≈ 3.5 monitor refreshes per second
+    // Timing (decoupled so live preview stays ~24 fps while Vision updates smoothly in background)
+    private let analysisInterval: CFTimeInterval = 0.25         // ≈ 4 analyses per second (non-blocking)
+    private let compositeInterval: CFTimeInterval = 1.0 / 24.0  // ≈ 24 composited frames per second
+    private let previewInterval: CFTimeInterval = 1.0 / 24.0    // ≈ 24 monitor refreshes per second
 
     // MARK: - Init
 
@@ -320,9 +325,21 @@ final class LiveAssistModel: ObservableObject {
 
     // MARK: - Frame pipeline
 
-    /// Called from a capture callback on a background queue. Hands the frame to the serial pipeline.
+    /// Called from a capture callback on a background queue. Drops frames immediately if busy
+    /// so latency stays minimal and live video never builds up a backlog.
     private func receiveFrame(_ pixelBuffer: CVPixelBuffer, token: UUID) {
+        stateLock.lock()
+        let busy = isCompositing
+        if !busy { isCompositing = true }
+        stateLock.unlock()
+        guard !busy else { return }
+
         processingQueue.async { [weak self] in
+            defer {
+                self?.stateLock.lock()
+                self?.isCompositing = false
+                self?.stateLock.unlock()
+            }
             self?.processFrame(pixelBuffer, token: token)
         }
     }
@@ -334,6 +351,10 @@ final class LiveAssistModel: ObservableObject {
         lastAnalysisTime = 0
         lastCompositeTime = 0
         lastPreviewPublishTime = 0
+        stateLock.lock()
+        isAnalyzing = false
+        isCompositing = false
+        stateLock.unlock()
     }
 
     /// Processing queue only.
@@ -342,21 +363,43 @@ final class LiveAssistModel: ObservableObject {
         let settings = currentSettings()
         let now = CFAbsoluteTimeGetCurrent()
 
-        // 1. Analysis (≈ 2.4 fps): board outline, pieces, auto-coach recommendations.
+        // 1. Trigger Vision analysis asynchronously on analysisQueue so it never stalls the video preview.
         if latestAnalysis == nil || now - lastAnalysisTime >= analysisInterval {
-            lastAnalysisTime = now
-            let previous = latestAnalysis
-            let result = FrameAnalyzer.analyze(pixelBuffer: pixelBuffer, settings: settings, previous: previous)
-            latestAnalysis = result
-            DispatchQueue.main.async { [weak self] in
-                self?.publishAnalysis(result, token: token)
+            stateLock.lock()
+            let canAnalyze = !isAnalyzing
+            if canAnalyze { isAnalyzing = true }
+            stateLock.unlock()
+
+            if canAnalyze {
+                lastAnalysisTime = now
+                let previous = latestAnalysis
+                analysisQueue.async { [weak self] in
+                    let result = FrameAnalyzer.analyze(pixelBuffer: pixelBuffer, settings: settings, previous: previous)
+                    self?.processingQueue.async { [weak self] in
+                        guard let self, self.pipelineToken == token else { return }
+                        self.latestAnalysis = result
+                        DispatchQueue.main.async { [weak self] in
+                            self?.publishAnalysis(result, token: token)
+                        }
+                    }
+                    self?.stateLock.lock()
+                    self?.isAnalyzing = false
+                    self?.stateLock.unlock()
+                }
             }
         }
 
-        // 2. Compositing (≈ 8 fps): draw the guide onto the frame using the latest analysis.
-        guard let analysis = latestAnalysis, now - lastCompositeTime >= compositeInterval else { return }
+        // 2. Compositing (≈ 24 fps): draw the latest guide onto the live frame without blocking.
+        let analysis = latestAnalysis ?? .empty
+        guard now - lastCompositeTime >= compositeInterval else { return }
         lastCompositeTime = now
-        guard let output = compositor.composite(frame: pixelBuffer, analysis: analysis, settings: settings) else { return }
+        let needsPixelBuffer = (mode == .screen)
+        guard let output = compositor.composite(
+            frame: pixelBuffer,
+            analysis: analysis,
+            settings: settings,
+            includePixelBuffer: needsPixelBuffer
+        ) else { return }
 
         let publishPreview = now - lastPreviewPublishTime >= previewInterval
         if publishPreview {
@@ -369,7 +412,7 @@ final class LiveAssistModel: ObservableObject {
                 self.hasMonitorImage = true
                 self.pipManager.updateSourceImage(output.image)
             }
-            if abs(self.previewAspect - analysis.aspect) > 0.01 {
+            if analysis.aspect > 0, abs(self.previewAspect - analysis.aspect) > 0.01 {
                 self.previewAspect = analysis.aspect
                 if self.mode == .screen {
                     self.pipManager.updateContentAspect(analysis.aspect)
@@ -377,8 +420,8 @@ final class LiveAssistModel: ObservableObject {
             }
             // Screen Assist streams the annotated frame into the floating PiP window. Camera
             // Assist renders to the in-app monitor only.
-            if self.mode == .screen, self.status == .running {
-                self.pipManager.enqueue(pixelBuffer: output.pixelBuffer)
+            if self.mode == .screen, self.status == .running, let buffer = output.pixelBuffer {
+                self.pipManager.enqueue(pixelBuffer: buffer)
             }
         }
     }
