@@ -106,6 +106,33 @@ public enum ShotVerdict: Equatable, Sendable {
     case noTarget
 }
 
+/// Path predicted for a secondary coin struck by another moving coin in a chain collision.
+public struct SecondaryCoinPath: Equatable, Sendable {
+    public var coinID: UUID
+    /// Depth in the chain: 1 = struck by the first coin, 2 = struck by a depth-1 coin, etc.
+    public var chainDepth: Int
+    /// Predicted path of this coin (may end at a pocket, cushion, next coin hit, or travel limit).
+    public var path: TrajectoryPath
+    /// Where the impacting coin's centre was at the moment of contact.
+    public var contactPoint: Vec2?
+    /// Coin that transferred momentum to this coin.
+    public var sourceCoinID: UUID?
+
+    public init(
+        coinID: UUID,
+        chainDepth: Int,
+        path: TrajectoryPath,
+        contactPoint: Vec2? = nil,
+        sourceCoinID: UUID? = nil
+    ) {
+        self.coinID = coinID
+        self.chainDepth = chainDepth
+        self.path = path
+        self.contactPoint = contactPoint
+        self.sourceCoinID = sourceCoinID
+    }
+}
+
 /// The complete prediction for one shot, expressed in board coordinates.
 public struct ShotSolution: Equatable, Sendable {
     public var strikerStart: Vec2
@@ -119,7 +146,9 @@ public struct ShotSolution: Equatable, Sendable {
     public var ghostBallCenter: Vec2?
     /// Predicted path of the first contacted coin.
     public var coinPath: TrajectoryPath?
-    /// The coin that would be potted by this shot (only the first contacted coin is tracked).
+    /// Predicted paths of subsequent coins knocked into motion by chain collisions.
+    public var secondaryCoinPaths: [SecondaryCoinPath]
+    /// The coin that would be potted by this shot (primary coin, if potted).
     public var pottedCoinID: UUID?
     public var pottedPocketIndex: Int?
     /// Angle between the striker's travel direction and the coin's departure direction.
@@ -137,6 +166,7 @@ public struct ShotSolution: Equatable, Sendable {
         firstHitCoinID: UUID? = nil,
         ghostBallCenter: Vec2? = nil,
         coinPath: TrajectoryPath? = nil,
+        secondaryCoinPaths: [SecondaryCoinPath] = [],
         pottedCoinID: UUID? = nil,
         pottedPocketIndex: Int? = nil,
         cutAngleDegrees: Double? = nil,
@@ -151,6 +181,7 @@ public struct ShotSolution: Equatable, Sendable {
         self.firstHitCoinID = firstHitCoinID
         self.ghostBallCenter = ghostBallCenter
         self.coinPath = coinPath
+        self.secondaryCoinPaths = secondaryCoinPaths
         self.pottedCoinID = pottedCoinID
         self.pottedPocketIndex = pottedPocketIndex
         self.cutAngleDegrees = cutAngleDegrees

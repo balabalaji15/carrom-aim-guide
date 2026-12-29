@@ -41,18 +41,32 @@ struct AssistantCanvasView: View {
                         .position(x: layout.imageRect.midX, y: layout.imageRect.midY)
 
                     Canvas { context, _ in
-                        plan.draw(
-                            in: &context,
-                            settings: settingsStore.settings,
-                            scale: layout.viewScale,
-                            offset: layout.imageRect.origin
-                        )
+                        // Draw dynamic pieces when on the playable Demo Board so they animate smoothly.
+                        if session.isDemoBoard, let geometry = session.presentedGeometry {
+                            drawLivePieces(
+                                in: &context,
+                                pieces: session.pieces,
+                                geometry: geometry,
+                                scale: layout.viewScale,
+                                offset: layout.imageRect.origin
+                            )
+                        }
+                        if !session.isSimulating {
+                            plan.draw(
+                                in: &context,
+                                settings: settingsStore.settings,
+                                scale: layout.viewScale,
+                                offset: layout.imageRect.origin
+                            )
+                        }
                     }
                     .allowsHitTesting(false)
 
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .gesture(dragGesture(layout: layout))
+                    if !session.isSimulating {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .gesture(dragGesture(layout: layout))
+                    }
                 } else {
                     VStack(spacing: 10) {
                         Image(systemName: "photo")
@@ -222,6 +236,63 @@ struct AssistantCanvasView: View {
         dragMode = .aim
         lastRawAngle = angle(from: striker.position, to: startBoard)
         hasLastRawAngle = true
+    }
+
+    private func drawLivePieces(
+        in context: inout GraphicsContext,
+        pieces: [CarromPiece],
+        geometry: BoardGeometry,
+        scale: CGFloat,
+        offset: CGPoint
+    ) {
+        for piece in pieces {
+            let imgCenter = geometry.imagePoint(fromBoard: piece.position)
+            let imgEdge = geometry.imagePoint(fromBoard: piece.position + Vec2(piece.radius, 0))
+            let radius = max(2, CGFloat(imgCenter.distance(to: imgEdge)) * scale)
+            let center = CGPoint(
+                x: offset.x + CGFloat(imgCenter.x) * scale,
+                y: offset.y + CGFloat(imgCenter.y) * scale
+            )
+            let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+
+            // Soft drop shadow.
+            let shadowRect = rect.offsetBy(dx: 0, dy: radius * 0.14)
+            context.fill(Path(ellipseIn: shadowRect), with: .color(Color.black.opacity(0.32)))
+
+            let fill: Color
+            let rim: Color
+            let labelColor: Color
+            switch piece.kind {
+            case .white:
+                fill = Color(hex: 0xF2E6CE)
+                rim = Color(hex: 0xB59A72)
+                labelColor = Color(hex: 0x7A633F)
+            case .black:
+                fill = Color(hex: 0x2A2C2F)
+                rim = Color(hex: 0x0D0E10)
+                labelColor = Color(hex: 0x9BA3AC)
+            case .queen:
+                fill = Color(hex: 0xC8392E)
+                rim = Color(hex: 0x7C1B14)
+                labelColor = Color(hex: 0xFFE1D6)
+            case .striker:
+                fill = Color(hex: 0xFBF7EE)
+                rim = Color(hex: 0x7FA7D8)
+                labelColor = Color(hex: 0x2A4E7C)
+            }
+
+            let disc = Path(ellipseIn: rect)
+            context.fill(disc, with: .color(fill))
+            context.stroke(Path(ellipseIn: rect.insetBy(dx: radius * 0.08, dy: radius * 0.08)), with: .color(rim), lineWidth: max(1.4, radius * 0.14))
+
+            let highlight = CGRect(x: center.x - radius * 0.5, y: center.y - radius * 0.6, width: radius, height: radius * 0.72)
+            context.fill(Path(ellipseIn: highlight), with: .color(Color.white.opacity(piece.kind == .black ? 0.09 : 0.18)))
+
+            let text = Text(piece.kind.shortLabel)
+                .font(.system(size: max(7, radius * 0.8), weight: .heavy, design: .rounded))
+                .foregroundStyle(labelColor)
+            context.draw(text, at: center, anchor: .center)
+        }
     }
 
     private func angle(from origin: Vec2, to target: Vec2) -> Double {

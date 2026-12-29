@@ -58,7 +58,7 @@ enum DemoBoardRenderer {
         return pieces
     }
 
-    static func makeDemoBoard() -> DemoBoard {
+    static func makeDemoBoard(includePieces: Bool = true) -> DemoBoard {
         let pieces = demoPieces()
         let margin = Self.margin
         let surface = surfaceSide
@@ -187,9 +187,11 @@ enum DemoBoardRenderer {
                 sheen.fill()
             }
 
-            // Pieces.
-            for piece in pieces {
-                drawPiece(piece, at: point(piece.position), radius: CGFloat(piece.radius) * scale, in: cg)
+            // Pieces (omitted in playable mode so pieces animate smoothly on the Canvas).
+            if includePieces {
+                for piece in pieces {
+                    drawPiece(piece, at: point(piece.position), radius: CGFloat(piece.radius) * scale, in: cg)
+                }
             }
         }
 

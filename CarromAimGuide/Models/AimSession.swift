@@ -52,6 +52,23 @@ final class AimSession: ObservableObject {
     @Published private(set) var pieceDetectionSummary: String = "No pieces yet"
     @Published private(set) var detectionWarnings: [String] = []
 
+    // MARK: Playable simulation (Demo Board)
+
+    @Published private(set) var isDemoBoard = false
+    @Published private(set) var isSimulating = false
+    @Published var shotPower: Double = 0.72
+    @Published private(set) var pottedWhiteCount = 0
+    @Published private(set) var pottedBlackCount = 0
+    @Published private(set) var pottedQueenCount = 0
+    @Published private(set) var lastPlayMessage: String?
+
+    private var demoInitialPieces: [CarromPiece] = []
+    private var simTimer: Timer?
+    private var simState: [SimulatedPiece] = []
+    private var simLastTimestamp: CFTimeInterval = 0
+    private var simStrikerFoul = false
+    private var simShotPottedCount = 0
+
     /// Token used to ignore stale detection callbacks after a new image is loaded.
     private var detectionToken = UUID()
 
@@ -388,6 +405,7 @@ final class AimSession: ObservableObject {
 
     /// Loads a new screenshot, resets all state and runs automatic detection.
     func loadImage(_ image: UIImage, source: String, settings: AimSettings) {
+        stopSimulation()
         let normalized = ImageUtilities.normalized(image)
         let size = ImageUtilities.pixelSize(of: normalized)
         guard size.width > 0, size.height > 0 else {
@@ -396,6 +414,12 @@ final class AimSession: ObservableObject {
         }
 
         detectionToken = UUID()
+        isDemoBoard = false
+        demoInitialPieces = []
+        pottedWhiteCount = 0
+        pottedBlackCount = 0
+        pottedQueenCount = 0
+        lastPlayMessage = nil
         sourceImage = normalized
         sourceImageSize = size
         sourceLabel = source
@@ -413,9 +437,10 @@ final class AimSession: ObservableObject {
         startDetection(on: normalized, size: size, settings: settings)
     }
 
-    /// Loads the bundled synthetic demo board with a known, ready-to-play layout.
+    /// Loads the bundled synthetic demo board with a clean background so pieces animate smoothly.
     func loadDemoBoard(settings: AimSettings) {
-        let demo = DemoBoardRenderer.makeDemoBoard()
+        stopSimulation()
+        let demo = DemoBoardRenderer.makeDemoBoard(includePieces: false)
         let size = ImageUtilities.pixelSize(of: demo.image)
         let scale = Double(size.width) / Double(DemoBoardRenderer.canvasSide)
         let scaledQuad = BoardQuad(
@@ -426,12 +451,18 @@ final class AimSession: ObservableObject {
         )
 
         detectionToken = UUID()
+        isDemoBoard = true
+        demoInitialPieces = demo.pieces.map { $0.clampedToBoard() }
+        pottedWhiteCount = 0
+        pottedBlackCount = 0
+        pottedQueenCount = 0
+        lastPlayMessage = "Aim at any coin (or the Queen cluster) and tap Shoot to play!"
         sourceImage = demo.image
         sourceImageSize = size
         sourceLabel = "Demo board"
         quad = scaledQuad
         rebuildRectified()
-        pieces = demo.pieces.map { $0.clampedToBoard() }
+        pieces = demoInitialPieces
         selectedTargetID = nil
         selectedPocketIndex = nil
         aimAngle = -Double.pi / 2
@@ -444,6 +475,97 @@ final class AimSession: ObservableObject {
         viewMode = .board
         ensureStriker()
         _ = planBestShot(settings: settings, withHaptics: false)
+    }
+
+    // MARK: - Playable Demo Board actions
+
+    func shoot(settings: AimSettings) {
+        guard isDemoBoard, !isSimulating, striker != nil else { return }
+        stopSimulation()
+        simState = BoardSimulator.initialState(pieces: pieces, aimAngle: aimAngle, power: shotPower)
+        simLastTimestamp = ProcessInfo.processInfo.systemUptime
+        simStrikerFoul = false
+        simShotPottedCount = 0
+        isSimulating = true
+        lastPlayMessage = "Shot in motion…"
+        Haptics.tap()
+
+        let pockets = settings.pockets
+        simTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            let dt = max(1.0 / 120.0, min(0.04, now - self.simLastTimestamp))
+            self.simLastTimestamp = now
+
+            let result = BoardSimulator.step(state: self.simState, dt: dt, pockets: pockets)
+            self.simState = result.pieces
+            self.pieces = result.pieces.map(\.piece)
+
+            if !result.pottedCoins.isEmpty {
+                for coin in result.pottedCoins {
+                    self.simShotPottedCount += 1
+                    switch coin.kind {
+                    case .white: self.pottedWhiteCount += 1
+                    case .black: self.pottedBlackCount += 1
+                    case .queen: self.pottedQueenCount += 1
+                    case .striker: break
+                    }
+                    if self.selectedTargetID == coin.id {
+                        self.selectedTargetID = nil
+                    }
+                }
+                Haptics.success()
+            }
+
+            if result.strikerPotted {
+                self.simStrikerFoul = true
+                Haptics.warning()
+            }
+
+            if !result.isMoving {
+                self.finishSimulation(settings: settings)
+            }
+        }
+    }
+
+    private func finishSimulation(settings: AimSettings) {
+        stopSimulation()
+        // Restore striker to baseline if it fouled or went missing.
+        if simStrikerFoul || striker == nil {
+            let restored = CarromPiece(
+                kind: .striker,
+                position: Vec2(BoardMetrics.center.x, BoardMetrics.baselineY),
+                radius: BoardMetrics.defaultStrikerRadius
+            ).clampedToBoard()
+            pieces.removeAll { $0.kind == .striker }
+            pieces.append(restored)
+        }
+        let remainingCoins = coins.count
+        pieceDetectionSummary = remainingCoins == 0
+            ? "Board cleared!"
+            : "\(remainingCoins) coin\(remainingCoins == 1 ? "" : "s") · 1 striker"
+
+        if remainingCoins == 0 {
+            lastPlayMessage = "Board cleared! Tap Reset to rack a fresh game."
+        } else if simStrikerFoul {
+            lastPlayMessage = "Striker pocketed (foul) — striker returned to baseline."
+        } else if simShotPottedCount > 0 {
+            lastPlayMessage = "Nice shot! Potted \(simShotPottedCount) coin\(simShotPottedCount == 1 ? "" : "s")."
+        } else {
+            lastPlayMessage = "Ready for your next shot."
+        }
+    }
+
+    func stopSimulation() {
+        simTimer?.invalidate()
+        simTimer = nil
+        isSimulating = false
+        simState = []
+    }
+
+    func resetDemoBoard(settings: AimSettings) {
+        guard isDemoBoard else { return }
+        loadDemoBoard(settings: settings)
     }
 
     /// Re-runs automatic board and piece detection on the currently loaded image.
@@ -601,7 +723,14 @@ final class AimSession: ObservableObject {
 
     /// Clears the loaded board and all aiming state.
     func resetAll() {
+        stopSimulation()
         detectionToken = UUID()
+        isDemoBoard = false
+        demoInitialPieces = []
+        pottedWhiteCount = 0
+        pottedBlackCount = 0
+        pottedQueenCount = 0
+        lastPlayMessage = nil
         sourceImage = nil
         sourceImageSize = .zero
         rectifiedImage = nil

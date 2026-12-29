@@ -64,6 +64,7 @@ public enum TrajectoryEngine {
         var ghostBall: Vec2?
         var firstHitCoinID: UUID?
         var coinPath: TrajectoryPath?
+        var secondaryCoinPaths: [SecondaryCoinPath] = []
         var pottedCoinID: UUID?
         var pottedPocketIndex: Int?
         var cutAngleDegrees: Double?
@@ -84,16 +85,25 @@ public enum TrajectoryEngine {
                 let cutCosine = GeometryMath.clamp(direction.dot(normal), -1, 1)
                 cutAngleDegrees = GeometryMath.degrees(fromRadians: acos(cutCosine))
 
-                let path = coinTrajectory(
-                    coin: coin,
+                let budget = max(strikerBudget, size * 2)
+                var visitedIDs: Set<UUID> = [coin.id]
+                let traced = traceCoinChain(
+                    initialCoin: coin,
                     direction: normal,
+                    allCoins: coins,
                     pockets: request.pockets,
                     maxRebounds: maxRebounds,
-                    budget: max(strikerBudget, size * 2),
-                    size: size
+                    budget: budget,
+                    size: size,
+                    chainDepth: 0,
+                    maxChainDepth: 3,
+                    maxSecondaryCoins: 6,
+                    visitedIDs: &visitedIDs,
+                    predictsCollisions: request.predictsCollisions
                 )
-                coinPath = path
-                if let pocketIndex = path.pocketIndex {
+                coinPath = traced.primaryPath
+                secondaryCoinPaths = traced.secondaryPaths
+                if let pocketIndex = traced.primaryPath.pocketIndex {
                     pottedCoinID = coin.id
                     pottedPocketIndex = pocketIndex
                 }
@@ -176,6 +186,7 @@ public enum TrajectoryEngine {
             firstHitCoinID: firstHitCoinID,
             ghostBallCenter: ghostBall,
             coinPath: coinPath,
+            secondaryCoinPaths: secondaryCoinPaths,
             pottedCoinID: pottedCoinID,
             pottedPocketIndex: pottedPocketIndex,
             cutAngleDegrees: cutAngleDegrees,
@@ -315,6 +326,173 @@ public enum TrajectoryEngine {
             if remaining <= 0 { return }
             remaining -= 1
             heading = reflect(heading, normal: leg.normal)
+        }
+    }
+
+    /// Traces a moving coin and recursively follows any secondary coin-to-coin chain impacts.
+    private static func traceCoinChain(
+        initialCoin: CarromPiece,
+        direction: Vec2,
+        allCoins: [CarromPiece],
+        pockets: [Pocket],
+        maxRebounds: Int,
+        budget: Double,
+        size: Double,
+        chainDepth: Int,
+        maxChainDepth: Int,
+        maxSecondaryCoins: Int,
+        visitedIDs: inout Set<UUID>,
+        predictsCollisions: Bool
+    ) -> (primaryPath: TrajectoryPath, secondaryPaths: [SecondaryCoinPath]) {
+        var points: [Vec2] = [initialCoin.position]
+        var bounceIndices: [Int] = []
+        var secondaryPaths: [SecondaryCoinPath] = []
+        var current = initialCoin.position
+        var heading = direction.normalized
+        guard heading.length > 0.5 else {
+            return (TrajectoryPath(points: points, bounceIndices: bounceIndices, endReason: .cushion), [])
+        }
+
+        var remaining = max(0, maxRebounds)
+        var spent = 0.0
+        let radius = initialCoin.radius
+        let allowCoinHits = predictsCollisions && chainDepth < maxChainDepth && visitedIDs.count <= maxSecondaryCoins
+
+        while true {
+            let cushion = distanceToCushion(from: current, direction: heading, radius: radius, size: size)
+            let cushionDistance = max(0, cushion.distance)
+            let pocketHit = nearestPocketEntry(from: current, direction: heading, pockets: pockets)
+            let pocketDistance = pocketHit?.entryDistance ?? .infinity
+
+            // Check for the closest unvisited stationary coin along this leg.
+            var nextCoinHit: (coin: CarromPiece, distance: Double)?
+            if allowCoinHits && visitedIDs.count <= maxSecondaryCoins {
+                for candidate in allCoins where !visitedIDs.contains(candidate.id) {
+                    guard let distance = firstContactDistance(
+                        from: current,
+                        direction: heading,
+                        movingRadius: radius,
+                        targetCenter: candidate.position,
+                        targetRadius: candidate.radius
+                    ) else { continue }
+                    if distance < pocketDistance - 1e-6 && distance < cushionDistance - 1e-6 {
+                        if nextCoinHit == nil || distance < nextCoinHit!.distance {
+                            nextCoinHit = (candidate, distance)
+                        }
+                    }
+                }
+            }
+
+            if let coinHit = nextCoinHit {
+                if spent + coinHit.distance > budget {
+                    points.append(current + heading * max(0, budget - spent))
+                    return (TrajectoryPath(points: points, bounceIndices: bounceIndices, endReason: .travelLimit), secondaryPaths)
+                }
+
+                let contactPoint = current + heading * coinHit.distance
+                points.append(contactPoint)
+                let hitIndex = points.count - 1
+                spent += coinHit.distance
+
+                let normal = (coinHit.coin.position - contactPoint).normalized
+                if normal.length > 0.5 {
+                    visitedIDs.insert(coinHit.coin.id)
+                    let childResult = traceCoinChain(
+                        initialCoin: coinHit.coin,
+                        direction: normal,
+                        allCoins: allCoins,
+                        pockets: pockets,
+                        maxRebounds: max(0, maxRebounds - 1),
+                        budget: max(size, budget * 0.72),
+                        size: size,
+                        chainDepth: chainDepth + 1,
+                        maxChainDepth: maxChainDepth,
+                        maxSecondaryCoins: maxSecondaryCoins,
+                        visitedIDs: &visitedIDs,
+                        predictsCollisions: predictsCollisions
+                    )
+                    secondaryPaths.append(
+                        SecondaryCoinPath(
+                            coinID: coinHit.coin.id,
+                            chainDepth: chainDepth + 1,
+                            path: childResult.primaryPath,
+                            contactPoint: contactPoint,
+                            sourceCoinID: initialCoin.id
+                        )
+                    )
+                    secondaryPaths.append(contentsOf: childResult.secondaryPaths)
+
+                    // Continue tracking the impacting coin's tangential deflection if noticeable.
+                    let tangent = heading - normal * heading.dot(normal)
+                    if tangent.length > 0.12 && spent < budget {
+                        var deflectPoints = points
+                        var deflectBounces = bounceIndices
+                        appendCushionRebounds(
+                            points: &deflectPoints,
+                            bounceIndices: &deflectBounces,
+                            start: contactPoint,
+                            direction: tangent.normalized,
+                            radius: radius,
+                            maxRebounds: min(1, remaining),
+                            size: size,
+                            budget: min(size * 0.7, budget - spent)
+                        )
+                        return (
+                            TrajectoryPath(
+                                points: deflectPoints,
+                                bounceIndices: deflectBounces,
+                                hitIndex: hitIndex,
+                                endReason: .targetContact
+                            ),
+                            secondaryPaths
+                        )
+                    }
+                }
+
+                return (
+                    TrajectoryPath(
+                        points: points,
+                        bounceIndices: bounceIndices,
+                        hitIndex: hitIndex,
+                        endReason: .targetContact
+                    ),
+                    secondaryPaths
+                )
+            }
+
+            if let pocketHit, pocketHit.entryDistance <= cushionDistance + 1e-9 {
+                if spent + pocketHit.entryDistance <= budget {
+                    points.append(pocketHit.pocket.center)
+                    return (
+                        TrajectoryPath(
+                            points: points,
+                            bounceIndices: bounceIndices,
+                            pocketIndex: pocketHit.pocket.index,
+                            endReason: .pocket
+                        ),
+                        secondaryPaths
+                    )
+                } else {
+                    points.append(current + heading * max(0, budget - spent))
+                    return (TrajectoryPath(points: points, bounceIndices: bounceIndices, endReason: .travelLimit), secondaryPaths)
+                }
+            }
+
+            if spent + cushionDistance > budget {
+                points.append(current + heading * max(0, budget - spent))
+                return (TrajectoryPath(points: points, bounceIndices: bounceIndices, endReason: .travelLimit), secondaryPaths)
+            }
+
+            current = current + heading * cushionDistance
+            points.append(current)
+            bounceIndices.append(points.count - 1)
+            spent += cushionDistance
+
+            if remaining <= 0 {
+                return (TrajectoryPath(points: points, bounceIndices: bounceIndices, endReason: .cushion), secondaryPaths)
+            }
+            remaining -= 1
+            heading = reflect(heading, normal: cushion.normal)
         }
     }
 

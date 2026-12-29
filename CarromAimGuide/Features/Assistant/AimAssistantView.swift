@@ -23,6 +23,9 @@ struct AimAssistantView: View {
                         boardCard
                         if session.hasBoard {
                             verdictCard
+                            if session.isDemoBoard {
+                                playDemoCard
+                            }
                             if let issue = session.lastAutoAimIssue {
                                 issueCard(issue)
                             }
@@ -236,6 +239,10 @@ struct AimAssistantView: View {
                    let pocket = settingsStore.settings.pockets.first(where: { $0.index == pocketIndex }) {
                     Badge(text: "Pocket · \(pocket.name)", tint: Theme.cyan, systemImage: "circle.dashed")
                 }
+                if let chainCount = session.solution(settings: settingsStore.settings)?.secondaryCoinPaths.count,
+                   chainCount > 0 {
+                    Badge(text: "Chain +\(chainCount)", tint: Color(hex: 0xFF6BCE), systemImage: "point.3.connected.trianglepath.dotted")
+                }
             }
         }
         .card(padding: 16)
@@ -276,6 +283,60 @@ struct AimAssistantView: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.amber.opacity(0.09)))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.amber.opacity(0.2), lineWidth: 1))
+    }
+
+    // MARK: - Playable Demo Board
+
+    private var playDemoCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("PLAY DEMO BOARD")
+                    .font(Theme.caption(11))
+                    .tracking(1.2)
+                    .foregroundStyle(Theme.lime)
+                Spacer()
+                HStack(spacing: 6) {
+                    Badge(text: "W \(session.pottedWhiteCount)", tint: Color(hex: 0xF2E6CE))
+                    Badge(text: "B \(session.pottedBlackCount)", tint: Theme.textSecondary)
+                    Badge(text: "Q \(session.pottedQueenCount)", tint: Theme.danger)
+                }
+            }
+
+            HStack {
+                Text("Shot power")
+                    .font(Theme.body(13))
+                    .foregroundStyle(Theme.textSecondary)
+                Slider(value: $session.shotPower, in: 0.15...1.0)
+                    .tint(Theme.lime)
+                    .disabled(session.isSimulating)
+                Text("\(Int((session.shotPower * 100).rounded()))%")
+                    .font(Theme.mono(12))
+                    .foregroundStyle(Theme.lime)
+                    .frame(width: 42, alignment: .trailing)
+            }
+
+            HStack(spacing: 10) {
+                PrimaryButton(
+                    title: session.isSimulating ? "Shooting…" : "Shoot",
+                    systemImage: "play.fill",
+                    isEnabled: !session.isSimulating && session.striker != nil
+                ) {
+                    session.shoot(settings: settingsStore.settings)
+                }
+                SecondaryButton(title: "Reset", systemImage: "arrow.counterclockwise") {
+                    session.resetDemoBoard(settings: settingsStore.settings)
+                    Haptics.select()
+                }
+            }
+
+            if let message = session.lastPlayMessage {
+                Text(message)
+                    .font(Theme.body(12.5))
+                    .foregroundStyle(Theme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .card(padding: 16)
     }
 
     // MARK: - Aim controls

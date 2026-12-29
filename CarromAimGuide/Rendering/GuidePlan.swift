@@ -14,6 +14,8 @@ enum GuideRole {
     case pocketSelected
     case coinPath
     case coinPathAlt
+    case chainPath1
+    case chainPath2
     case deflection
     case rebound
     case success
@@ -36,6 +38,10 @@ enum GuidePalette {
             return UIColor(hex: 0x5CE1E6)
         case .coinPathAlt:
             return UIColor(hex: 0xFF9F6B)
+        case .chainPath1:
+            return UIColor(hex: 0xFF6BCE)
+        case .chainPath2:
+            return UIColor(hex: 0xB388FF)
         case .deflection, .rebound:
             return UIColor(hex: 0x9DB9FF)
         case .success:

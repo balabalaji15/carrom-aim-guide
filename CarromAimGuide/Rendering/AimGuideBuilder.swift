@@ -342,6 +342,127 @@ enum AimGuideBuilder {
             }
         }
 
+        // 8b. Secondary / chain coin collision paths (2nd, 3rd, ... connected coins).
+        if settings.showTrajectories && settings.showCollisionPrediction && !solution.secondaryCoinPaths.isEmpty {
+            for (offset, secondary) in solution.secondaryCoinPaths.enumerated() {
+                guard secondary.path.points.count >= 2 else { continue }
+                let role: GuideRole = secondary.chainDepth == 1 ? .chainPath1 : .chainPath2
+                let widthScale = max(0.55, 0.85 - Double(secondary.chainDepth - 1) * 0.12)
+                let segWidth = lineWidth * CGFloat(widthScale)
+                let baseOpacity = lineOpacity * CGFloat(max(0.55, 0.92 - Double(secondary.chainDepth - 1) * 0.12))
+
+                // Contact ring where the impacting coin hit this coin.
+                if let contact = secondary.contactPoint {
+                    let contactRadius: Double = input.coins.first(where: { $0.id == secondary.coinID })?.radius ?? BoardMetrics.defaultCoinRadius
+                    plan.rings.append(
+                        GuideRing(
+                            center: imagePoint(contact),
+                            radius: imageRadius(boardCenter: contact, boardRadius: contactRadius),
+                            role: role,
+                            width: 1.8 * safeUnit,
+                            dash: [4 * dashScale, 4 * dashScale],
+                            opacity: baseOpacity * 0.85,
+                            fillOpacity: 0.08
+                        )
+                    )
+                }
+
+                // Highlight the secondary coin outline so it's clear which coin moves.
+                if let coin = input.coins.first(where: { $0.id == secondary.coinID }) {
+                    let coinCenter = imagePoint(coin.position)
+                    let coinRadius = imageRadius(boardCenter: coin.position, boardRadius: coin.radius)
+                    plan.rings.append(
+                        GuideRing(
+                            center: coinCenter,
+                            radius: coinRadius + 3 * safeUnit,
+                            role: role,
+                            width: 2.0 * safeUnit,
+                            dash: [],
+                            opacity: baseOpacity,
+                            fillOpacity: 0.05
+                        )
+                    )
+                    if settings.showLabels {
+                        plan.labels.append(
+                            GuideLabel(
+                                text: "\(offset + 2)",
+                                anchor: Vec2(coinCenter.x, coinCenter.y - Double(coinRadius) - Double(11 * safeUnit)),
+                                role: role,
+                                fontSize: 10 * safeUnit
+                            )
+                        )
+                    }
+                }
+
+                // Primary departure segment + arrowhead.
+                let from = imagePoint(secondary.path.points[0])
+                let to = imagePoint(secondary.path.points[1])
+                plan.strokes.append(
+                    GuideStroke(
+                        points: [from, to],
+                        role: role,
+                        width: segWidth,
+                        dash: [],
+                        opacity: baseOpacity
+                    )
+                )
+                addArrowhead(
+                    to: &plan,
+                    from: from,
+                    to: to,
+                    role: role,
+                    size: 10.5 * safeUnit,
+                    width: segWidth,
+                    opacity: baseOpacity
+                )
+
+                // Rebound / deflection continuation legs (dashed).
+                if secondary.path.points.count >= 3 {
+                    for index in 1..<(secondary.path.points.count - 1) {
+                        let legFrom = imagePoint(secondary.path.points[index])
+                        let legTo = imagePoint(secondary.path.points[index + 1])
+                        plan.strokes.append(
+                            GuideStroke(
+                                points: [legFrom, legTo],
+                                role: role,
+                                width: segWidth * 0.8,
+                                dash: [7 * dashScale, 6 * dashScale],
+                                opacity: baseOpacity * 0.65
+                            )
+                        )
+                    }
+                }
+
+                // Pocketed indicator if a chain coin drops into a pocket!
+                if let pocketIndex = secondary.path.pocketIndex,
+                   let pocket = pockets.first(where: { $0.index == pocketIndex }) {
+                    let pocketCenter = imagePoint(pocket.center)
+                    let pocketRadius = imageRadius(boardCenter: pocket.center, boardRadius: pocket.radius)
+                    plan.rings.append(
+                        GuideRing(
+                            center: pocketCenter,
+                            radius: pocketRadius * 0.55,
+                            role: .success,
+                            width: 0,
+                            dash: [],
+                            opacity: 0,
+                            fillOpacity: 0.55
+                        )
+                    )
+                    if settings.showLabels {
+                        plan.labels.append(
+                            GuideLabel(
+                                text: "POT",
+                                anchor: Vec2(pocketCenter.x, pocketCenter.y - Double(pocketRadius) - Double(12 * safeUnit)),
+                                role: .success,
+                                fontSize: 10.5 * safeUnit
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
         // 9. Cut-angle tag near the ghost ball.
         if settings.showLabels,
            let ghost = solution.ghostBallCenter,
