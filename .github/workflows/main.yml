@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build and Test
@@ -69,13 +72,27 @@ jobs:
         zip -qry CarromAimGuide-unsigned.ipa Payload
         ls -lh CarromAimGuide-unsigned.ipa
 
+    - name: Upload unsigned IPA to GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release delete latest --yes || true
+        git tag -f latest
+        git push -f origin latest
+        gh release create latest CarromAimGuide-unsigned.ipa \
+          --title "Carrom Aim Guide (Unsigned IPA)" \
+          --notes "Built automatically on macOS with Xcode 16.4. Install on iPhone 13 using Sideloadly or AltStore." \
+          --latest
+
     - name: Upload unsigned IPA artifact
+      continue-on-error: true
       uses: actions/upload-artifact@v4
       with:
         name: CarromAimGuide-unsigned-ipa
         path: CarromAimGuide-unsigned.ipa
 
     - name: Upload .app artifact
+      continue-on-error: true
       uses: actions/upload-artifact@v4
       with:
         name: CarromAimGuide-app
