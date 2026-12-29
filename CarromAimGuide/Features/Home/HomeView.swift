@@ -329,7 +329,6 @@ private struct HeroAimDiagram: View {
 
         // Striker → ghost aim line.
         let toGhost = CGVector(dx: ghost.x - striker.x, dy: ghost.y - striker.y)
-        let minLength: CGFloat = 1
         let ghostLength = max(minLength, hypot(toGhost.dx, toGhost.dy))
         let aimUnit = CGVector(dx: toGhost.dx / ghostLength, dy: toGhost.dy / ghostLength)
         var aim = Path()
