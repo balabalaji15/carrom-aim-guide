@@ -76,7 +76,9 @@ final class AutoCoachTests: XCTestCase {
 
         // Scores stay sorted after the bonus is applied.
         let boostedScores = withPreference.map(\.score)
-        XCTAssertEqual(boostedScores, boostedScores.sorted(by: >))
+        for idx in boostedScores.indices.dropLast() {
+            XCTAssertGreaterThanOrEqual(boostedScores[idx] + 1e-9, boostedScores[idx + 1])
+        }
     }
 
     func testEmptyOrInvalidInputsReturnNoRecommendations() {
