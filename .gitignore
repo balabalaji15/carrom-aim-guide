@@ -1,0 +1,15 @@
+# Swift / Xcode
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+.swiftpm/
+Package.resolved
+
+# OS
+.DS_Store
+
+# Editor artifacts
+*.swp
+*~

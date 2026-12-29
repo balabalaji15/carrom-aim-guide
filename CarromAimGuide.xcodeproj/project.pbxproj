@@ -1,0 +1,762 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		545474C6636179AA19C6A76E /* App/CarromAimGuideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B18D6583CCBD9A42CABFB11 /* CarromAimGuideApp.swift */; };
+		6B8181EEB64E241FCBD1A47E /* App/RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56F5E2FBACFC6DA19113578E /* RootView.swift */; };
+		17A6024970BA94E454F8C10E /* DesignSystem/Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = C09BAC118487DBDBE8B0C9EC /* Components.swift */; };
+		984DD281673B5EC3160E9965 /* DesignSystem/Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592BAD8439208196185BE116 /* Theme.swift */; };
+		8B4A359ACBA558147E4E88F6 /* Features/Assistant/AimAssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4448EDF2EC892BF461ACD7E1 /* AimAssistantView.swift */; };
+		41910D78FC8B04F8F92FB222 /* Features/Assistant/AssistantCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8685AC507FFEF34CAB2216E /* AssistantCanvasView.swift */; };
+		D19D1D730CC4AFAB972BA018 /* Features/Assistant/AssistantSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E2C18471224EDA32AD2F7C /* AssistantSheets.swift */; };
+		13626F5E9DB3BF9E93753534 /* Features/Calibration/CalibrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABDF3F11C3BD115144E0B680 /* CalibrationView.swift */; };
+		73D7FDDA2026104CD2E3479A /* Features/Home/HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DABA4C2E08B55527541B89E /* HomeView.swift */; };
+		7016D838D665C83C48CAE8A5 /* Features/Import/ImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93620070964F64823274AF44 /* ImportView.swift */; };
+		F618DB9F575473C1CB8E5905 /* Features/Live/LiveAssistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD334AB5745F74251A81E51B /* LiveAssistView.swift */; };
+		97E8DBBB4851B57F9569AD9C /* Features/Settings/AimingSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12EF43693A9F70F9B10B46F1 /* AimingSettingsView.swift */; };
+		0F4201BF325FECA15F5D58A0 /* Features/Settings/AppSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DD7700ADED2521808F35D54 /* AppSettingsView.swift */; };
+		8DEA3E284AA618378AFB534D /* Live/CameraAssistController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129E6E768C0D13BD94C075D5 /* CameraAssistController.swift */; };
+		00ACEA1D85E434E519FFE426 /* Live/FrameAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB93B0B90666C8964243A77 /* FrameAnalyzer.swift */; };
+		E68AF0D91B8208730A180E04 /* Live/FrameCompositor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711CB7F4080F324E54737267 /* FrameCompositor.swift */; };
+		0AEB8A50B006B588C00DC97F /* Live/LiveAssistModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE94C06AF4D128A0FA6BEEAC /* LiveAssistModel.swift */; };
+		3D976508F2823DAA48258DA0 /* Live/PiPManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F556F13EA79EFBD5A522EE3 /* PiPManager.swift */; };
+		EF3D74DC6AC24AA011DE04BC /* Live/ScreenCaptureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64E1BB0FB0662333B6F20807 /* ScreenCaptureController.swift */; };
+		FDC1DD0814D94F95165D870F /* Models/AimSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962C358F48E09192C0DF8D7C /* AimSession.swift */; };
+		A30CD5E56CA029153185BC3C /* Models/ShotSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11825F4AFF7D2BD2D131B974 /* ShotSummary.swift */; };
+		BCADC040ECA766A8250086FF /* Rendering/AimGuideBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 823779CB28821CA09792E473 /* AimGuideBuilder.swift */; };
+		388D1061D089A905C137A6CA /* Rendering/GuidePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1351AFAB63A53DF29E860D /* GuidePlan.swift */; };
+		F9833D5F8292824E46D473AC /* Rendering/GuideRenderers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A5829E0B4977FFD0C1C478 /* GuideRenderers.swift */; };
+		BF2738CB5E687705B42C4D95 /* Rendering/ImageLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B878D2B2DA0E058A9DE8F618 /* ImageLayout.swift */; };
+		B8B5EEC6E6DA971BB57467DA /* Services/BoardRectifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEED1207BB355002312A5652 /* BoardRectifier.swift */; };
+		14C3204CC1D37E361E59DC24 /* Services/DemoBoardRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 282BC8AB4D1C3CB8DC825E9B /* DemoBoardRenderer.swift */; };
+		85F6053769E0486AD0418238 /* Services/DetectionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0095BFA336DF0E940624862B /* DetectionModels.swift */; };
+		BE77735A52EBEECF09738978 /* Services/DetectionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD15BFE98A4929C81856F5C /* DetectionService.swift */; };
+		16AD744204F8926EE3FEEF0E /* Services/ImageUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6E3F92335AF2892C21BD4B /* ImageUtilities.swift */; };
+		3F7333E22C4E9F3FD44A5E1C /* Services/SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAE8338F3E35E7835E342DC /* SettingsStore.swift */; };
+		BF066EB1EEDA65107568211A /* Services/VisionBoardDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A410874395E1480988696A2 /* VisionBoardDetector.swift */; };
+		137023EE5451C653E4B93A2A /* Services/VisionPieceDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D0DCF3415112DC84CFE4F3 /* VisionPieceDetector.swift */; };
+		559E786A2D9009CB12E3D644 /* Resources/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C667B71517597103C303244E /* Assets.xcassets */; };
+		88F4F7810AD8DBF1C39C9AFE /* Resources/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5ECBCA3230C57F14D19ED17B /* PrivacyInfo.xcprivacy */; };
+		5C549A43FE32444258AEEAE1 /* CarromEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 58FF572FCDA7D36F23F8FA3B /* CarromEngine */; };
+		57C826429969BB980AC1A2B2 /* AimSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A03B3565B464CF2830CA794 /* AimSettingsTests.swift */; };
+		DA2AE8F4112A267A699561BC /* AutoAimSolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D1780578687A9889FBE7AD2 /* AutoAimSolverTests.swift */; };
+		65C185B6B7284DA3EB279CE1 /* AutoCoachTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B849E3B548B26EE0886706D8 /* AutoCoachTests.swift */; };
+		1A055D060D3128A8F7693DF9 /* BoardLayoutsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 016208EFCD749192FA19B85B /* BoardLayoutsTests.swift */; };
+		78478435EA752FE334C8FB2E /* HomographyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D97D6C86DEBA168F1A273DF /* HomographyTests.swift */; };
+		E646E3CA348899E240DA5DFD /* TrajectoryEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41DB422F8B4A437BD325FE6 /* TrajectoryEngineTests.swift */; };
+		4B871D2ED70B4FAD77D8E19B /* CarromEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 9A57578E0BB1D77AAC11C352 /* CarromEngine */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		47BD8EEF470CA521194C3011 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5FFE220D2622256A6C248D17;
+			remoteInfo = CarromAimGuide;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		7B18D6583CCBD9A42CABFB11 /* CarromAimGuideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarromAimGuideApp.swift; sourceTree = "<group>"; };
+		56F5E2FBACFC6DA19113578E /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		C09BAC118487DBDBE8B0C9EC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		592BAD8439208196185BE116 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		4448EDF2EC892BF461ACD7E1 /* AimAssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimAssistantView.swift; sourceTree = "<group>"; };
+		A8685AC507FFEF34CAB2216E /* AssistantCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantCanvasView.swift; sourceTree = "<group>"; };
+		D3E2C18471224EDA32AD2F7C /* AssistantSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantSheets.swift; sourceTree = "<group>"; };
+		ABDF3F11C3BD115144E0B680 /* CalibrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalibrationView.swift; sourceTree = "<group>"; };
+		8DABA4C2E08B55527541B89E /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		93620070964F64823274AF44 /* ImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportView.swift; sourceTree = "<group>"; };
+		FD334AB5745F74251A81E51B /* LiveAssistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveAssistView.swift; sourceTree = "<group>"; };
+		12EF43693A9F70F9B10B46F1 /* AimingSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimingSettingsView.swift; sourceTree = "<group>"; };
+		9DD7700ADED2521808F35D54 /* AppSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsView.swift; sourceTree = "<group>"; };
+		129E6E768C0D13BD94C075D5 /* CameraAssistController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraAssistController.swift; sourceTree = "<group>"; };
+		0DB93B0B90666C8964243A77 /* FrameAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameAnalyzer.swift; sourceTree = "<group>"; };
+		711CB7F4080F324E54737267 /* FrameCompositor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameCompositor.swift; sourceTree = "<group>"; };
+		EE94C06AF4D128A0FA6BEEAC /* LiveAssistModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveAssistModel.swift; sourceTree = "<group>"; };
+		7F556F13EA79EFBD5A522EE3 /* PiPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiPManager.swift; sourceTree = "<group>"; };
+		64E1BB0FB0662333B6F20807 /* ScreenCaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureController.swift; sourceTree = "<group>"; };
+		962C358F48E09192C0DF8D7C /* AimSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimSession.swift; sourceTree = "<group>"; };
+		11825F4AFF7D2BD2D131B974 /* ShotSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShotSummary.swift; sourceTree = "<group>"; };
+		823779CB28821CA09792E473 /* AimGuideBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimGuideBuilder.swift; sourceTree = "<group>"; };
+		7A1351AFAB63A53DF29E860D /* GuidePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidePlan.swift; sourceTree = "<group>"; };
+		C9A5829E0B4977FFD0C1C478 /* GuideRenderers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideRenderers.swift; sourceTree = "<group>"; };
+		B878D2B2DA0E058A9DE8F618 /* ImageLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLayout.swift; sourceTree = "<group>"; };
+		BEED1207BB355002312A5652 /* BoardRectifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardRectifier.swift; sourceTree = "<group>"; };
+		282BC8AB4D1C3CB8DC825E9B /* DemoBoardRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoBoardRenderer.swift; sourceTree = "<group>"; };
+		0095BFA336DF0E940624862B /* DetectionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetectionModels.swift; sourceTree = "<group>"; };
+		7FD15BFE98A4929C81856F5C /* DetectionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetectionService.swift; sourceTree = "<group>"; };
+		0E6E3F92335AF2892C21BD4B /* ImageUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageUtilities.swift; sourceTree = "<group>"; };
+		BCAE8338F3E35E7835E342DC /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		9A410874395E1480988696A2 /* VisionBoardDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionBoardDetector.swift; sourceTree = "<group>"; };
+		D0D0DCF3415112DC84CFE4F3 /* VisionPieceDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionPieceDetector.swift; sourceTree = "<group>"; };
+		C667B71517597103C303244E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5ECBCA3230C57F14D19ED17B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D50D164C1B687C1B93F82211 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5A03B3565B464CF2830CA794 /* AimSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimSettingsTests.swift; sourceTree = "<group>"; };
+		5D1780578687A9889FBE7AD2 /* AutoAimSolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoAimSolverTests.swift; sourceTree = "<group>"; };
+		B849E3B548B26EE0886706D8 /* AutoCoachTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCoachTests.swift; sourceTree = "<group>"; };
+		016208EFCD749192FA19B85B /* BoardLayoutsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardLayoutsTests.swift; sourceTree = "<group>"; };
+		1D97D6C86DEBA168F1A273DF /* HomographyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomographyTests.swift; sourceTree = "<group>"; };
+		F41DB422F8B4A437BD325FE6 /* TrajectoryEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrajectoryEngineTests.swift; sourceTree = "<group>"; };
+		F71F67EC230671DD2E09C175 /* CarromAimGuide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CarromAimGuide.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F08DB61B6A0360AD613BE3CA /* CarromAimGuideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CarromAimGuideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6EFAB1ECC0D092E20FE51FCD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5C549A43FE32444258AEEAE1 /* CarromEngine in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54AB89D79F92BD2966E41BD8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4B871D2ED70B4FAD77D8E19B /* CarromEngine in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E90B6EA1D6012BF9A4FD7560 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				6ECD9455016F45947BCC54C5 /* CarromAimGuide */,
+				57D006404181B91C3A69DB62 /* CarromAimGuideTests */,
+				76B9C2997DF975E330A8896B /* Products */,
+			);
+			name = Main;
+			sourceTree = "<group>";
+		};
+		6ECD9455016F45947BCC54C5 /* CarromAimGuide */ = {
+			isa = PBXGroup;
+			children = (
+				BF32A5E8EA3DE3DCA1D917A8 /* App */,
+				619A5C89440D63DAB5FD3239 /* DesignSystem */,
+				6ED122F2FA1BD7ED5997A6FC /* Features */,
+				6BE14A25E2D9E366C47007B3 /* Live */,
+				347E0861CA11517CE1942B42 /* Models */,
+				C8BF0EDAF7E2B88026522424 /* Rendering */,
+				EE618B3B683A279EFFAC2642 /* Resources */,
+				215B4874506B6C799541F958 /* Services */,
+			);
+			path = CarromAimGuide;
+			sourceTree = "<group>";
+		};
+		BF32A5E8EA3DE3DCA1D917A8 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				7B18D6583CCBD9A42CABFB11 /* CarromAimGuideApp.swift */,
+				56F5E2FBACFC6DA19113578E /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		619A5C89440D63DAB5FD3239 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				C09BAC118487DBDBE8B0C9EC /* Components.swift */,
+				592BAD8439208196185BE116 /* Theme.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		6ED122F2FA1BD7ED5997A6FC /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				772ABCC9FE0AF3132030E288 /* Assistant */,
+				C9B9CE2E4C0850D89BB2277D /* Calibration */,
+				8BBD988517B21BFE3B5EEAD6 /* Home */,
+				14209514553AA798EC5E6601 /* Import */,
+				8FCC26A832679371AF5ACEA4 /* Live */,
+				446E7778AF782153208FAD79 /* Settings */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		772ABCC9FE0AF3132030E288 /* Assistant */ = {
+			isa = PBXGroup;
+			children = (
+				4448EDF2EC892BF461ACD7E1 /* AimAssistantView.swift */,
+				A8685AC507FFEF34CAB2216E /* AssistantCanvasView.swift */,
+				D3E2C18471224EDA32AD2F7C /* AssistantSheets.swift */,
+			);
+			path = Assistant;
+			sourceTree = "<group>";
+		};
+		C9B9CE2E4C0850D89BB2277D /* Calibration */ = {
+			isa = PBXGroup;
+			children = (
+				ABDF3F11C3BD115144E0B680 /* CalibrationView.swift */,
+			);
+			path = Calibration;
+			sourceTree = "<group>";
+		};
+		8BBD988517B21BFE3B5EEAD6 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				8DABA4C2E08B55527541B89E /* HomeView.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		14209514553AA798EC5E6601 /* Import */ = {
+			isa = PBXGroup;
+			children = (
+				93620070964F64823274AF44 /* ImportView.swift */,
+			);
+			path = Import;
+			sourceTree = "<group>";
+		};
+		8FCC26A832679371AF5ACEA4 /* Live */ = {
+			isa = PBXGroup;
+			children = (
+				FD334AB5745F74251A81E51B /* LiveAssistView.swift */,
+			);
+			path = Live;
+			sourceTree = "<group>";
+		};
+		446E7778AF782153208FAD79 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				12EF43693A9F70F9B10B46F1 /* AimingSettingsView.swift */,
+				9DD7700ADED2521808F35D54 /* AppSettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		6BE14A25E2D9E366C47007B3 /* Live */ = {
+			isa = PBXGroup;
+			children = (
+				129E6E768C0D13BD94C075D5 /* CameraAssistController.swift */,
+				0DB93B0B90666C8964243A77 /* FrameAnalyzer.swift */,
+				711CB7F4080F324E54737267 /* FrameCompositor.swift */,
+				EE94C06AF4D128A0FA6BEEAC /* LiveAssistModel.swift */,
+				7F556F13EA79EFBD5A522EE3 /* PiPManager.swift */,
+				64E1BB0FB0662333B6F20807 /* ScreenCaptureController.swift */,
+			);
+			path = Live;
+			sourceTree = "<group>";
+		};
+		347E0861CA11517CE1942B42 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				962C358F48E09192C0DF8D7C /* AimSession.swift */,
+				11825F4AFF7D2BD2D131B974 /* ShotSummary.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C8BF0EDAF7E2B88026522424 /* Rendering */ = {
+			isa = PBXGroup;
+			children = (
+				823779CB28821CA09792E473 /* AimGuideBuilder.swift */,
+				7A1351AFAB63A53DF29E860D /* GuidePlan.swift */,
+				C9A5829E0B4977FFD0C1C478 /* GuideRenderers.swift */,
+				B878D2B2DA0E058A9DE8F618 /* ImageLayout.swift */,
+			);
+			path = Rendering;
+			sourceTree = "<group>";
+		};
+		EE618B3B683A279EFFAC2642 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C667B71517597103C303244E /* Assets.xcassets */,
+				D50D164C1B687C1B93F82211 /* Info.plist */,
+				5ECBCA3230C57F14D19ED17B /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		215B4874506B6C799541F958 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				BEED1207BB355002312A5652 /* BoardRectifier.swift */,
+				282BC8AB4D1C3CB8DC825E9B /* DemoBoardRenderer.swift */,
+				0095BFA336DF0E940624862B /* DetectionModels.swift */,
+				7FD15BFE98A4929C81856F5C /* DetectionService.swift */,
+				0E6E3F92335AF2892C21BD4B /* ImageUtilities.swift */,
+				BCAE8338F3E35E7835E342DC /* SettingsStore.swift */,
+				9A410874395E1480988696A2 /* VisionBoardDetector.swift */,
+				D0D0DCF3415112DC84CFE4F3 /* VisionPieceDetector.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		57D006404181B91C3A69DB62 /* CarromAimGuideTests */ = {
+			isa = PBXGroup;
+			children = (
+				5A03B3565B464CF2830CA794 /* AimSettingsTests.swift */,
+				5D1780578687A9889FBE7AD2 /* AutoAimSolverTests.swift */,
+				B849E3B548B26EE0886706D8 /* AutoCoachTests.swift */,
+				016208EFCD749192FA19B85B /* BoardLayoutsTests.swift */,
+				1D97D6C86DEBA168F1A273DF /* HomographyTests.swift */,
+				F41DB422F8B4A437BD325FE6 /* TrajectoryEngineTests.swift */,
+			);
+			path = Tests/CarromAimGuideTests;
+			sourceTree = "<group>";
+		};
+		76B9C2997DF975E330A8896B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F71F67EC230671DD2E09C175 /* CarromAimGuide.app */,
+				F08DB61B6A0360AD613BE3CA /* CarromAimGuideTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5FFE220D2622256A6C248D17 /* CarromAimGuide */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1D97B77EAD2380603A3F2A82 /* Build configuration list for PBXNativeTarget "CarromAimGuide" */;
+			buildPhases = (
+				4821909E9BF9E73E471FEA84 /* Sources */,
+				6EFAB1ECC0D092E20FE51FCD /* Frameworks */,
+				F667297ED3AB90EAC07798D4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CarromAimGuide;
+			packageProductDependencies = (
+				58FF572FCDA7D36F23F8FA3B /* CarromEngine */,
+			);
+			productName = CarromAimGuide;
+			productReference = F71F67EC230671DD2E09C175 /* CarromAimGuide.app */;
+			productType = "com.apple.product-type.application";
+		};
+		956B5043E9598CFB8AC966FD /* CarromAimGuideTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 96375ECE1B94BBE7901BC88B /* Build configuration list for PBXNativeTarget "CarromAimGuideTests" */;
+			buildPhases = (
+				BDA9E329ACCE0E746140CA84 /* Sources */,
+				54AB89D79F92BD2966E41BD8 /* Frameworks */,
+				25B7C02526925672442B0E39 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				28D7D346FEF6D3093A5EE506 /* PBXTargetDependency */,
+			);
+			name = CarromAimGuideTests;
+			packageProductDependencies = (
+				9A57578E0BB1D77AAC11C352 /* CarromEngine */,
+			);
+			productName = CarromAimGuideTests;
+			productReference = F08DB61B6A0360AD613BE3CA /* CarromAimGuideTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					5FFE220D2622256A6C248D17 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					956B5043E9598CFB8AC966FD = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 5FFE220D2622256A6C248D17;
+					};
+				};
+			};
+			buildConfigurationList = 1F4E3D13C2320EDA50221924 /* Build configuration list for PBXProject "CarromAimGuide" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E90B6EA1D6012BF9A4FD7560;
+			packageReferences = (
+				5236A959CE52AFE1B35B905E /* XCLocalSwiftPackageReference "Packages/CarromEngine" */,
+			);
+			productRefGroup = 76B9C2997DF975E330A8896B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5FFE220D2622256A6C248D17 /* CarromAimGuide */,
+				956B5043E9598CFB8AC966FD /* CarromAimGuideTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F667297ED3AB90EAC07798D4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				559E786A2D9009CB12E3D644 /* Assets.xcassets in Resources */,
+				88F4F7810AD8DBF1C39C9AFE /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		25B7C02526925672442B0E39 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4821909E9BF9E73E471FEA84 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				545474C6636179AA19C6A76E /* CarromAimGuideApp.swift in Sources */,
+				6B8181EEB64E241FCBD1A47E /* RootView.swift in Sources */,
+				17A6024970BA94E454F8C10E /* Components.swift in Sources */,
+				984DD281673B5EC3160E9965 /* Theme.swift in Sources */,
+				8B4A359ACBA558147E4E88F6 /* AimAssistantView.swift in Sources */,
+				41910D78FC8B04F8F92FB222 /* AssistantCanvasView.swift in Sources */,
+				D19D1D730CC4AFAB972BA018 /* AssistantSheets.swift in Sources */,
+				13626F5E9DB3BF9E93753534 /* CalibrationView.swift in Sources */,
+				73D7FDDA2026104CD2E3479A /* HomeView.swift in Sources */,
+				7016D838D665C83C48CAE8A5 /* ImportView.swift in Sources */,
+				F618DB9F575473C1CB8E5905 /* LiveAssistView.swift in Sources */,
+				97E8DBBB4851B57F9569AD9C /* AimingSettingsView.swift in Sources */,
+				0F4201BF325FECA15F5D58A0 /* AppSettingsView.swift in Sources */,
+				8DEA3E284AA618378AFB534D /* CameraAssistController.swift in Sources */,
+				00ACEA1D85E434E519FFE426 /* FrameAnalyzer.swift in Sources */,
+				E68AF0D91B8208730A180E04 /* FrameCompositor.swift in Sources */,
+				0AEB8A50B006B588C00DC97F /* LiveAssistModel.swift in Sources */,
+				3D976508F2823DAA48258DA0 /* PiPManager.swift in Sources */,
+				EF3D74DC6AC24AA011DE04BC /* ScreenCaptureController.swift in Sources */,
+				FDC1DD0814D94F95165D870F /* AimSession.swift in Sources */,
+				A30CD5E56CA029153185BC3C /* ShotSummary.swift in Sources */,
+				BCADC040ECA766A8250086FF /* AimGuideBuilder.swift in Sources */,
+				388D1061D089A905C137A6CA /* GuidePlan.swift in Sources */,
+				F9833D5F8292824E46D473AC /* GuideRenderers.swift in Sources */,
+				BF2738CB5E687705B42C4D95 /* ImageLayout.swift in Sources */,
+				B8B5EEC6E6DA971BB57467DA /* BoardRectifier.swift in Sources */,
+				14C3204CC1D37E361E59DC24 /* DemoBoardRenderer.swift in Sources */,
+				85F6053769E0486AD0418238 /* DetectionModels.swift in Sources */,
+				BE77735A52EBEECF09738978 /* DetectionService.swift in Sources */,
+				16AD744204F8926EE3FEEF0E /* ImageUtilities.swift in Sources */,
+				3F7333E22C4E9F3FD44A5E1C /* SettingsStore.swift in Sources */,
+				BF066EB1EEDA65107568211A /* VisionBoardDetector.swift in Sources */,
+				137023EE5451C653E4B93A2A /* VisionPieceDetector.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BDA9E329ACCE0E746140CA84 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				57C826429969BB980AC1A2B2 /* AimSettingsTests.swift in Sources */,
+				DA2AE8F4112A267A699561BC /* AutoAimSolverTests.swift in Sources */,
+				65C185B6B7284DA3EB279CE1 /* AutoCoachTests.swift in Sources */,
+				1A055D060D3128A8F7693DF9 /* BoardLayoutsTests.swift in Sources */,
+				78478435EA752FE334C8FB2E /* HomographyTests.swift in Sources */,
+				E646E3CA348899E240DA5DFD /* TrajectoryEngineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		28D7D346FEF6D3093A5EE506 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5FFE220D2622256A6C248D17 /* CarromAimGuide */;
+			targetProxy = 47BD8EEF470CA521194C3011 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		92E165A9035A603BE73D2E62 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = (
+					DEBUG,
+					"$(inherited)",
+				);
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E1D3BBA94590957B0374D6E9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		82000B87E0EC13AD7FD6DA43 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarromAimGuide/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.carromguide.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		16ACE556BD5CA3C51FD3F043 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarromAimGuide/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.carromguide.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		84F9322E66EE35E48CCB22FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.carromguide.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CarromAimGuide.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CarromAimGuide";
+			};
+			name = Debug;
+		};
+		95D0608A0642C6FDF4DD406E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.carromguide.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CarromAimGuide.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CarromAimGuide";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1F4E3D13C2320EDA50221924 /* Build configuration list for PBXProject "CarromAimGuide" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				92E165A9035A603BE73D2E62 /* Debug */,
+				E1D3BBA94590957B0374D6E9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1D97B77EAD2380603A3F2A82 /* Build configuration list for PBXNativeTarget "CarromAimGuide" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				82000B87E0EC13AD7FD6DA43 /* Debug */,
+				16ACE556BD5CA3C51FD3F043 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		96375ECE1B94BBE7901BC88B /* Build configuration list for PBXNativeTarget "CarromAimGuideTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				84F9322E66EE35E48CCB22FE /* Debug */,
+				95D0608A0642C6FDF4DD406E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5236A959CE52AFE1B35B905E /* XCLocalSwiftPackageReference "Packages/CarromEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/CarromEngine;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		58FF572FCDA7D36F23F8FA3B /* CarromEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5236A959CE52AFE1B35B905E /* XCLocalSwiftPackageReference "Packages/CarromEngine" */;
+			productName = CarromEngine;
+		};
+		9A57578E0BB1D77AAC11C352 /* CarromEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5236A959CE52AFE1B35B905E /* XCLocalSwiftPackageReference "Packages/CarromEngine" */;
+			productName = CarromEngine;
+		};
+/* End XCSwiftPackageProductDependency section */
+
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
