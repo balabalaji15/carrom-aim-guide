@@ -1,0 +1,57 @@
+name: iOS Build & Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Set up Xcode
+      run: sudo xcode-select -s /Applications/Xcode_16.app
+      
+    - name: Run Engine Package Tests
+      run: |
+        cd Packages/CarromEngine
+        swift test
+        
+    - name: Build App (Debug)
+      run: |
+        xcodebuild build \
+          -project CarromAimGuide.xcodeproj \
+          -scheme CarromAimGuide \
+          -configuration Debug \
+          -sdk iphoneos \
+          CODE_SIGNING_ALLOWED=NO \
+          CODE_SIGNING_REQUIRED=NO \
+          ONLY_ACTIVE_ARCH=NO
+          
+    - name: Archive App (Release)
+      run: |
+        xcodebuild archive \
+          -project CarromAimGuide.xcodeproj \
+          -scheme CarromAimGuide \
+          -configuration Release \
+          -sdk iphoneos \
+          -archivePath ./build/CarromAimGuide.xcarchive \
+          CODE_SIGNING_ALLOWED=NO \
+          CODE_SIGNING_REQUIRED=NO
+          
+    - name: Prepare Artifact
+      run: |
+        mkdir -p ./Artifact
+        cp -R ./build/CarromAimGuide.xcarchive/Products/Applications/CarromAimGuide.app ./Artifact/
+        
+    - name: Upload Build Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: CarromAimGuide-Build
+        path: ./Artifact/
