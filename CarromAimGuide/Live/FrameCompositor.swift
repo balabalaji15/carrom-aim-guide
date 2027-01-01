@@ -126,7 +126,8 @@ final class FrameCompositor {
             selectedPocketIndex: primary?.pocketIndex,
             aimAngle: aimAngle,
             solution: solution,
-            settings: settings
+            settings: settings,
+            isAlignmentLocked: primary != nil
         )
         let plan = AimGuideBuilder.build(input, unit: unit)
         CGPlanPainter.draw(plan, settings: settings, in: cg, scale: 1)

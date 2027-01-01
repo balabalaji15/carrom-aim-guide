@@ -54,6 +54,7 @@ enum AimGuideBuilder {
         let lineWidth = CGFloat(max(minLineWidth, settings.lineWidth)) * safeUnit
         let lineOpacity = CGFloat(GeometryMath.clamp(settings.lineOpacity, 0.05, 1))
         let dashScale = safeUnit
+        let alignmentActive = input.isAlignmentLocked && settings.alignmentAssistEnabled
 
         func imagePoint(_ boardPoint: Vec2) -> Vec2 { geometry.imagePoint(fromBoard: boardPoint) }
 
@@ -272,6 +273,74 @@ enum AimGuideBuilder {
             )
         }
 
+        // 7b. Alignment assist: lock ring, line-of-centres rail and cut-angle arc.
+        if alignmentActive, let ghost = solution.ghostBallCenter {
+            let ghostImage = imagePoint(ghost)
+            let ghostRadius = imageRadius(boardCenter: ghost, boardRadius: striker.radius)
+            plan.rings.append(
+                GuideRing(
+                    center: ghostImage,
+                    radius: ghostRadius + 7 * safeUnit,
+                    role: .alignment,
+                    width: 1.8 * safeUnit,
+                    dash: [],
+                    opacity: 0.9,
+                    fillOpacity: 0.05
+                )
+            )
+            if settings.showLabels {
+                plan.labels.append(
+                    GuideLabel(
+                        text: "ALIGNED",
+                        anchor: Vec2(ghostImage.x, ghostImage.y + Double(ghostRadius) + Double(16 * safeUnit)),
+                        role: .alignment,
+                        fontSize: 10.5 * safeUnit
+                    )
+                )
+            }
+            if let firstID = solution.firstHitCoinID,
+               let coin = input.coins.first(where: { $0.id == firstID }) {
+                let coinImage = imagePoint(coin.position)
+                plan.strokes.append(
+                    GuideStroke(
+                        points: [ghostImage, coinImage],
+                        role: .alignment,
+                        width: lineWidth * 0.55,
+                        dash: [5 * dashScale, 5 * dashScale],
+                        opacity: lineOpacity * 0.8
+                    )
+                )
+
+                // Cut-angle arc between the incoming striker direction and the coin's departure line.
+                let incoming = Vec2(cos(input.aimAngle), sin(input.aimAngle))
+                let outgoing = (coin.position - ghost).normalized
+                if outgoing.length > 0.5 {
+                    let startAngle = incoming.angle
+                    let sweep = GeometryMath.shortestAngleDelta(from: startAngle, to: outgoing.angle)
+                    if abs(sweep) > 0.035 && abs(sweep) < Double.pi - 0.05 {
+                        let arcRadius = max(24.0, striker.radius * 0.95)
+                        let steps = max(6, Int((abs(sweep) / 0.12).rounded(.up)))
+                        var arcPoints: [Vec2] = []
+                        for step in 0...steps {
+                            let t = Double(step) / Double(steps)
+                            let angle = startAngle + sweep * t
+                            let boardPoint = ghost + Vec2(cos(angle), sin(angle)) * arcRadius
+                            arcPoints.append(imagePoint(boardPoint))
+                        }
+                        plan.strokes.append(
+                            GuideStroke(
+                                points: arcPoints,
+                                role: .alignment,
+                                width: 1.6 * safeUnit,
+                                dash: [],
+                                opacity: 0.9
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
         // 8. First contacted coin's predicted path.
         if settings.showTrajectories, let coinPath = solution.coinPath, coinPath.points.count >= 2 {
             let isTarget = targetID != nil && solution.firstHitCoinID == targetID
@@ -328,6 +397,14 @@ enum AimGuideBuilder {
                         opacity: 0,
                         fillOpacity: 0.55
                     )
+                )
+                addPocketBrackets(
+                    to: &plan,
+                    center: pocketCenter,
+                    radius: pocketRadius * 1.12,
+                    role: alignmentActive ? .alignment : .success,
+                    width: 2.0 * safeUnit,
+                    opacity: 0.95
                 )
                 if settings.showLabels {
                     plan.labels.append(
@@ -449,6 +526,14 @@ enum AimGuideBuilder {
                             fillOpacity: 0.55
                         )
                     )
+                    addPocketBrackets(
+                        to: &plan,
+                        center: pocketCenter,
+                        radius: pocketRadius * 1.12,
+                        role: .success,
+                        width: 1.8 * safeUnit,
+                        opacity: 0.9
+                    )
                     if settings.showLabels {
                         plan.labels.append(
                             GuideLabel(
@@ -482,6 +567,39 @@ enum AimGuideBuilder {
         }
 
         return plan
+    }
+
+    // MARK: - Pocket brackets
+
+    /// Draws four square corner brackets around a pocket so a predicted pot is unmistakable.
+    private static func addPocketBrackets(
+        to plan: inout GuidePlan,
+        center: Vec2,
+        radius: CGFloat,
+        role: GuideRole,
+        width: CGFloat,
+        opacity: CGFloat
+    ) {
+        let r = Double(radius)
+        guard r > 1 else { return }
+        let arm = r * 0.58
+        let signs: [Double] = [-1, 1]
+        for signX in signs {
+            for signY in signs {
+                let corner = Vec2(center.x + signX * r, center.y + signY * r)
+                let horizontal = Vec2(corner.x - signX * arm, corner.y)
+                let vertical = Vec2(corner.x, corner.y - signY * arm)
+                plan.strokes.append(
+                    GuideStroke(
+                        points: [horizontal, corner, vertical],
+                        role: role,
+                        width: width,
+                        dash: [],
+                        opacity: opacity
+                    )
+                )
+            }
+        }
     }
 
     // MARK: - Arrowheads

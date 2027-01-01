@@ -253,8 +253,31 @@ struct AimingSettingsView: View {
                 .font(Theme.body(12.5))
                 .foregroundStyle(Theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Divider().overlay(Theme.stroke)
+
+            SettingsToggle(
+                title: "Alignment assist",
+                subtitle: "Magnetically locks the aim when the guide is close to a feasible pot, then adds a lock ring and cut-angle arc.",
+                systemImage: "lock.fill",
+                isOn: $settingsStore.settings.alignmentAssistEnabled
+            )
+            if settings.alignmentAssistEnabled {
+                SettingsSlider(
+                    title: "Snap window",
+                    valueText: String(format: "±%.1f°", settings.alignmentSnapDegrees),
+                    range: 1...12,
+                    step: 0.5,
+                    binding: $settingsStore.settings.alignmentSnapDegrees
+                )
+                Text("How close the aim must be before it locks. The lock releases slightly past this window so it does not flicker.")
+                    .font(Theme.body(12.5))
+                    .foregroundStyle(Theme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .card(padding: 16)
+        .animation(.easeInOut(duration: 0.2), value: settings.alignmentAssistEnabled)
     }
 
     // MARK: - Board model

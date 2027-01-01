@@ -67,6 +67,12 @@ Tools/                          Project/icon generators (Node)
   calibrate the board by hand, re-detect.
 - Aiming: straight aim line, direction arrow, ghost-ball ring, target-coin movement line, collision /
   deflection paths, cushion rebound paths (up to the configured rebound count), cut angle.
+- Visual prediction guide and trajectory overlay: prediction trails, dashed rebound legs, corner
+  brackets around a predicted pot, chain-collision paths and an on-frame auto-coach banner in the
+  floating PiP guide.
+- Alignment assist: dragging the aim magnetically locks the guide when it gets close to a feasible pot
+  (snap window 1–12°, default 5°, with release hysteresis). A lock ring, line-of-centres rail and
+  cut-angle arc show the aligned ghost-ball geometry.
 - Interactive aim adjustment: drag the aim handle or board space to rotate, nudge buttons, sensitivity
   setting, snap-to-pot and best-shot recommendations (AutoCoach).
 - Persisted settings (UserDefaults) with sanitisation on read.
@@ -82,7 +88,7 @@ The app is modular:
   correction), `Services/DemoBoardRenderer`.
 - **Board detection** – `Services/VisionBoardDetector`, `Services/DetectionService`, `Services/DetectionModels`.
 - **Coin detection** – `Services/VisionPieceDetector`, colour sampling via `RGBABitmap`.
-- **Aiming calculations** – engine package (`AutoAimSolver`, `AutoCoach`) and `Models/AimSession`.
+- **Aiming calculations** – engine package (`AutoAimSolver`, `AutoCoach`, `AlignmentAssist`) and `Models/AimSession`.
 - **Trajectory calculations** – engine `TrajectoryEngine` (ghost ball, first contact, deflection,
   rebounds, cut angle, verdicts).
 - **Screen capture** – `Live/ScreenCaptureController` (iOS 27 ScreenCaptureKit content sharing) and
@@ -95,7 +101,7 @@ The app is modular:
 ## Tests
 
 The local Swift package `Packages/CarromEngine` contains the physics/aiming engine and its unit tests
-(51 tests). Run them from `Packages/CarromEngine`:
+(59 tests). Run them from `Packages/CarromEngine`:
 
 ```sh
 cd Packages/CarromEngine

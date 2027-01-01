@@ -31,6 +31,10 @@ public struct AimSettings: Codable, Equatable, Sendable {
     // MARK: Interaction
     /// Drag-to-aim rotation multiplier (0.25...2.5).
     public var sensitivity: Double
+    /// Magnetically locks the guide when the dragged aim is near a feasible pot.
+    public var alignmentAssistEnabled: Bool
+    /// Half-width of the alignment lock window in degrees (1...12).
+    public var alignmentSnapDegrees: Double
 
     // MARK: Board model
     /// Capture radius of each corner pocket, in board units (20...80).
@@ -50,6 +54,8 @@ public struct AimSettings: Codable, Equatable, Sendable {
         self.reboundCount = 1
         self.showLabels = true
         self.sensitivity = 1.0
+        self.alignmentAssistEnabled = true
+        self.alignmentSnapDegrees = 5.0
         self.pocketRadius = BoardMetrics.defaultPocketRadius
         self.pocketInset = BoardMetrics.defaultPocketInset
     }
@@ -79,6 +85,7 @@ public struct AimSettings: Codable, Equatable, Sendable {
         copy.guideLength = GeometryMath.clamp(guideLength, 150.0, 1500.0)
         copy.reboundCount = min(3, max(0, reboundCount))
         copy.sensitivity = GeometryMath.clamp(sensitivity, 0.25, 2.5)
+        copy.alignmentSnapDegrees = GeometryMath.clamp(alignmentSnapDegrees, 1.0, 12.0)
         copy.pocketRadius = GeometryMath.clamp(pocketRadius, 20.0, 80.0)
         copy.pocketInset = GeometryMath.clamp(pocketInset, 20.0, 110.0)
         return copy
@@ -97,7 +104,7 @@ public struct AimSettings: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case lineColorHex, lineWidth, lineOpacity, guideLength, showArrow, showTrajectories
         case showCollisionPrediction, showReboundPrediction, reboundCount, showLabels
-        case sensitivity, pocketRadius, pocketInset
+        case sensitivity, alignmentAssistEnabled, alignmentSnapDegrees, pocketRadius, pocketInset
     }
 
     public init(from decoder: Decoder) throws {
@@ -114,6 +121,8 @@ public struct AimSettings: Codable, Equatable, Sendable {
         self.reboundCount = try container.decodeIfPresent(Int.self, forKey: .reboundCount) ?? defaults.reboundCount
         self.showLabels = try container.decodeIfPresent(Bool.self, forKey: .showLabels) ?? defaults.showLabels
         self.sensitivity = try container.decodeIfPresent(Double.self, forKey: .sensitivity) ?? defaults.sensitivity
+        self.alignmentAssistEnabled = try container.decodeIfPresent(Bool.self, forKey: .alignmentAssistEnabled) ?? defaults.alignmentAssistEnabled
+        self.alignmentSnapDegrees = try container.decodeIfPresent(Double.self, forKey: .alignmentSnapDegrees) ?? defaults.alignmentSnapDegrees
         self.pocketRadius = try container.decodeIfPresent(Double.self, forKey: .pocketRadius) ?? defaults.pocketRadius
         self.pocketInset = try container.decodeIfPresent(Double.self, forKey: .pocketInset) ?? defaults.pocketInset
         self = sanitized()
@@ -132,6 +141,8 @@ public struct AimSettings: Codable, Equatable, Sendable {
         try container.encode(reboundCount, forKey: .reboundCount)
         try container.encode(showLabels, forKey: .showLabels)
         try container.encode(sensitivity, forKey: .sensitivity)
+        try container.encode(alignmentAssistEnabled, forKey: .alignmentAssistEnabled)
+        try container.encode(alignmentSnapDegrees, forKey: .alignmentSnapDegrees)
         try container.encode(pocketRadius, forKey: .pocketRadius)
         try container.encode(pocketInset, forKey: .pocketInset)
     }

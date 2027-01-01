@@ -244,10 +244,28 @@ struct AimAssistantView: View {
                     Badge(text: "Chain +\(chainCount)", tint: Color(hex: 0xFF6BCE), systemImage: "point.3.connected.trianglepath.dotted")
                 }
             }
+
+            if settingsStore.settings.alignmentAssistEnabled, let lock = session.alignmentLock {
+                HStack(spacing: 8) {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(Theme.cyan)
+                    Text("Aligned · \(lock.targetKind.displayName) → \(lock.pocketName) · \(String(format: "%.1f", lock.cutAngleDegrees))° cut")
+                        .font(Theme.caption(12))
+                        .foregroundStyle(Theme.cyan)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.cyan.opacity(0.10)))
+            }
         }
         .card(padding: 16)
         .animation(.easeInOut(duration: 0.2), value: summary.title)
         .animation(.easeInOut(duration: 0.2), value: summary.detail)
+        .animation(.easeInOut(duration: 0.15), value: session.alignmentLock?.coinID)
+        .animation(.easeInOut(duration: 0.15), value: session.alignmentLock?.pocketIndex)
     }
 
     private func tint(for summary: ShotSummary) -> Color {
@@ -380,7 +398,7 @@ struct AimAssistantView: View {
                 }
             }
 
-            Text("Drag the glowing handle (or anywhere on the board) to rotate. Drag a coin or the striker to move it. Tap a coin to target it, tap a pocket to choose where it should drop.")
+            Text("Drag the glowing handle (or anywhere on the board) to rotate. Drag a coin or the striker to move it. Tap a coin to target it, tap a pocket to choose where it should drop. With alignment assist on, the aim locks when you get close to a pot.")
                 .font(Theme.body(12.5))
                 .foregroundStyle(Theme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

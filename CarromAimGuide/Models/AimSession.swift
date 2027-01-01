@@ -39,6 +39,8 @@ final class AimSession: ObservableObject {
     @Published var selectedPocketIndex: Int?
     @Published private(set) var aimAngle: Double = -Double.pi / 2
     @Published private(set) var lastAutoAimIssue: AutoAimIssue?
+    /// Non-nil while the magnetic alignment assist is holding the aim on a feasible pot.
+    @Published private(set) var alignmentLock: AlignmentSnap?
 
     // MARK: View mode
 
@@ -168,14 +170,53 @@ final class AimSession: ObservableObject {
     func setAimAngle(_ radians: Double) {
         guard radians.isFinite else { return }
         aimAngle = GeometryMath.normalizeAngle(radians)
+        alignmentLock = nil
         lastAutoAimIssue = nil
     }
 
     /// Rotates the aim by `deltaRadians` scaled by the user's sensitivity setting.
+    /// When alignment assist is enabled, the aim magnetically locks onto a nearby feasible pot.
     func rotateAim(by deltaRadians: Double, settings: AimSettings) {
         guard striker != nil, deltaRadians.isFinite else { return }
         aimAngle = GeometryMath.normalizeAngle(aimAngle + deltaRadians * settings.sensitivity)
         lastAutoAimIssue = nil
+        if settings.alignmentAssistEnabled {
+            applyAlignmentAssist(settings: settings)
+        } else {
+            alignmentLock = nil
+        }
+    }
+
+    /// Snaps the current aim to the nearest feasible pot within the configured snap window.
+    /// - Returns: `true` when the lock target changed (or was newly acquired).
+    @discardableResult
+    func applyAlignmentAssist(settings: AimSettings) -> Bool {
+        guard settings.alignmentAssistEnabled, let striker else {
+            alignmentLock = nil
+            return false
+        }
+        let previous = alignmentLock
+        guard let snap = AlignmentAssist.nearestSnap(
+            striker: striker,
+            coins: coins,
+            pockets: settings.pockets,
+            currentAimAngle: aimAngle,
+            selectedCoinID: selectedTargetID,
+            selectedPocketIndex: selectedPocketIndex,
+            lockedCoinID: alignmentLock?.coinID,
+            lockedPocketIndex: alignmentLock?.pocketIndex,
+            thresholdDegrees: settings.alignmentSnapDegrees
+        ) else {
+            alignmentLock = nil
+            return previous != nil
+        }
+        let changed = previous?.coinID != snap.coinID || previous?.pocketIndex != snap.pocketIndex
+        alignmentLock = snap
+        aimAngle = snap.aimAngle
+        selectedTargetID = snap.coinID
+        selectedPocketIndex = snap.pocketIndex
+        lastAutoAimIssue = nil
+        return changed
     }
 
     func nudgeAim(degrees: Double) {
@@ -185,6 +226,7 @@ final class AimSession: ObservableObject {
 
     /// Toggles a coin as the target. Selecting a coin also snaps the aim to the best pot plan.
     func selectTarget(_ id: UUID?, settings: AimSettings) {
+        alignmentLock = nil
         guard let id else {
             selectedTargetID = nil
             lastAutoAimIssue = nil
@@ -202,6 +244,7 @@ final class AimSession: ObservableObject {
 
     /// Toggles a pocket. If a target coin is selected the aim is immediately re-planned.
     func selectPocket(_ index: Int?, settings: AimSettings) {
+        alignmentLock = nil
         guard let index else {
             selectedPocketIndex = nil
             lastAutoAimIssue = nil
@@ -221,6 +264,7 @@ final class AimSession: ObservableObject {
     /// Plans the direct pot for the selected target (and selected pocket, if any) and applies the
     /// resulting aim angle. When no pocket is selected the best feasible pocket is chosen.
     func snapAim(settings: AimSettings) {
+        alignmentLock = nil
         guard let striker else {
             lastAutoAimIssue = .noStriker
             return
@@ -282,6 +326,7 @@ final class AimSession: ObservableObject {
 
     /// Applies a recommendation from `AutoCoach`.
     func applyRecommendation(_ recommendation: ShotRecommendation) {
+        alignmentLock = nil
         selectedTargetID = recommendation.coinID
         selectedPocketIndex = recommendation.pocketIndex
         aimAngle = GeometryMath.normalizeAngle(recommendation.aimAngle)
@@ -305,6 +350,7 @@ final class AimSession: ObservableObject {
             lastAutoAimIssue = coins.isEmpty ? nil : .solverMismatch
             return nil
         }
+        alignmentLock = nil
         selectedTargetID = best.coinID
         selectedPocketIndex = best.pocketIndex
         aimAngle = GeometryMath.normalizeAngle(best.aimAngle)
@@ -331,6 +377,7 @@ final class AimSession: ObservableObject {
     /// Moves a piece to a board position, clamping it inside the cushions.
     func movePiece(_ id: UUID, toBoard point: Vec2) {
         guard let index = pieces.firstIndex(where: { $0.id == id }), point.isFinite else { return }
+        alignmentLock = nil
         var piece = pieces[index]
         piece.position = point
         piece.clampToBoard()
@@ -346,6 +393,7 @@ final class AimSession: ObservableObject {
             existing: pieces,
             radius: GeometryMath.clamp(radius, BoardMetrics.minCoinRadius, BoardMetrics.maxCoinRadius)
         )
+        alignmentLock = nil
         pieces.append(placed)
         lastAutoAimIssue = nil
         return placed
@@ -353,6 +401,7 @@ final class AimSession: ObservableObject {
 
     /// Removes a coin (the striker cannot be removed; use `resetStrikerPosition`).
     func removePiece(_ id: UUID) {
+        alignmentLock = nil
         guard let piece = piece(withID: id), piece.kind != .striker else { return }
         pieces.removeAll { $0.id == id }
         if selectedTargetID == id {
@@ -363,6 +412,7 @@ final class AimSession: ObservableObject {
 
     /// Changes a coin's colour/kind. Coins cannot be converted into strikers or vice versa.
     func changeKind(_ id: UUID, to kind: PieceKind) {
+        alignmentLock = nil
         guard kind != .striker,
               let index = pieces.firstIndex(where: { $0.id == id }),
               pieces[index].kind != .striker else { return }
@@ -371,6 +421,7 @@ final class AimSession: ObservableObject {
 
     /// Moves the striker back to the middle of the lower baseline.
     func resetStrikerPosition() {
+        alignmentLock = nil
         guard let index = pieces.firstIndex(where: { $0.kind == .striker }) else { return }
         pieces[index].position = Vec2(BoardMetrics.center.x, BoardMetrics.baselineY)
         pieces[index].clampToBoard()
@@ -378,6 +429,7 @@ final class AimSession: ObservableObject {
 
     /// Replaces every piece with the standard flower arrangement (19 coins + striker).
     func loadStandardArrangement() {
+        alignmentLock = nil
         pieces = BoardLayouts.standard()
         selectedTargetID = nil
         selectedPocketIndex = nil
@@ -429,6 +481,7 @@ final class AimSession: ObservableObject {
         selectedTargetID = nil
         selectedPocketIndex = nil
         aimAngle = -Double.pi / 2
+        alignmentLock = nil
         lastAutoAimIssue = nil
         detectionWarnings = []
         boardDetectionSource = "Detecting…"
@@ -466,6 +519,7 @@ final class AimSession: ObservableObject {
         selectedTargetID = nil
         selectedPocketIndex = nil
         aimAngle = -Double.pi / 2
+        alignmentLock = nil
         lastAutoAimIssue = nil
         detectionWarnings = []
         boardDetectionSource = "Built-in demo board"
@@ -481,6 +535,7 @@ final class AimSession: ObservableObject {
 
     func shoot(settings: AimSettings) {
         guard isDemoBoard, !isSimulating, striker != nil else { return }
+        alignmentLock = nil
         stopSimulation()
         simState = BoardSimulator.initialState(pieces: pieces, aimAngle: aimAngle, power: shotPower)
         simLastTimestamp = ProcessInfo.processInfo.systemUptime
@@ -571,6 +626,7 @@ final class AimSession: ObservableObject {
     /// Re-runs automatic board and piece detection on the currently loaded image.
     func redetect(settings: AimSettings) {
         guard let sourceImage, sourceImageSize.width > 0 else { return }
+        alignmentLock = nil
         detectionToken = UUID()
         boardDetectionSource = "Detecting…"
         pieceDetectionSummary = "Detecting…"
@@ -629,6 +685,7 @@ final class AimSession: ObservableObject {
         selectedTargetID = nil
         selectedPocketIndex = nil
         aimAngle = -Double.pi / 2
+        alignmentLock = nil
         lastAutoAimIssue = nil
         detectionWarnings = warnings
 
@@ -649,6 +706,7 @@ final class AimSession: ObservableObject {
     /// Applies manually adjusted corners. Existing pieces are reprojected so they stay glued to
     /// the same spots in the screenshot while board coordinates are re-based.
     func applyCalibration(_ newQuad: BoardQuad, settings: AimSettings) {
+        alignmentLock = nil
         guard newQuad.isFinite, newQuad.isConvex, newQuad.shortestEdge > 12 else {
             statusMessage = "Those corners overlap or collapse. Move them apart."
             return
@@ -740,6 +798,7 @@ final class AimSession: ObservableObject {
         selectedTargetID = nil
         selectedPocketIndex = nil
         aimAngle = -Double.pi / 2
+        alignmentLock = nil
         lastAutoAimIssue = nil
         viewMode = .board
         isDetecting = false

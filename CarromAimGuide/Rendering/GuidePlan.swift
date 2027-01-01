@@ -19,6 +19,7 @@ enum GuideRole {
     case deflection
     case rebound
     case success
+    case alignment
     case label
     case warning
 }
@@ -46,6 +47,8 @@ enum GuidePalette {
             return UIColor(hex: 0x9DB9FF)
         case .success:
             return UIColor(hex: 0x7CFFB2)
+        case .alignment:
+            return UIColor(hex: 0x8AF7FF)
         case .warning:
             return UIColor(hex: 0xFF7A6B)
         }
@@ -100,4 +103,6 @@ struct GuideInput {
     var aimAngle: Double
     var solution: ShotSolution?
     var settings: AimSettings
+    /// True while the magnetic alignment assist is locked onto a pot.
+    var isAlignmentLocked: Bool = false
 }

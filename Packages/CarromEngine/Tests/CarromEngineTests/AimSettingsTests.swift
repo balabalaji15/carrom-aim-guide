@@ -16,6 +16,8 @@ final class AimSettingsTests: XCTestCase {
         XCTAssertEqual(settings.reboundCount, 1)
         XCTAssertTrue(settings.showLabels)
         XCTAssertEqual(settings.sensitivity, 1.0, accuracy: 1e-12)
+        XCTAssertTrue(settings.alignmentAssistEnabled)
+        XCTAssertEqual(settings.alignmentSnapDegrees, 5.0, accuracy: 1e-12)
         XCTAssertEqual(settings.pocketRadius, BoardMetrics.defaultPocketRadius, accuracy: 1e-12)
         XCTAssertEqual(settings.pocketInset, BoardMetrics.defaultPocketInset, accuracy: 1e-12)
         XCTAssertEqual(settings.pockets.count, 4)
@@ -44,6 +46,7 @@ final class AimSettingsTests: XCTestCase {
         settings.guideLength = 99999
         settings.reboundCount = 12
         settings.sensitivity = 0.01
+        settings.alignmentSnapDegrees = 99
         settings.pocketRadius = 500
         settings.pocketInset = 2
 
@@ -54,6 +57,7 @@ final class AimSettingsTests: XCTestCase {
         XCTAssertEqual(clean.guideLength, 1500, accuracy: 1e-12)
         XCTAssertEqual(clean.reboundCount, 3)
         XCTAssertEqual(clean.sensitivity, 0.25, accuracy: 1e-12)
+        XCTAssertEqual(clean.alignmentSnapDegrees, 12, accuracy: 1e-12)
         XCTAssertEqual(clean.pocketRadius, 80, accuracy: 1e-12)
         XCTAssertEqual(clean.pocketInset, 20, accuracy: 1e-12)
     }
@@ -89,6 +93,8 @@ final class AimSettingsTests: XCTestCase {
         settings.reboundCount = 2
         settings.showLabels = false
         settings.sensitivity = 1.75
+        settings.alignmentAssistEnabled = false
+        settings.alignmentSnapDegrees = 8.5
         settings.pocketRadius = 51
         settings.pocketInset = 63
 
@@ -106,6 +112,8 @@ final class AimSettingsTests: XCTestCase {
         XCTAssertEqual(decoded.lineColorHex, AimSettings.default.lineColorHex)
         XCTAssertEqual(decoded.reboundCount, AimSettings.default.reboundCount)
         XCTAssertTrue(decoded.showReboundPrediction)
+        XCTAssertTrue(decoded.alignmentAssistEnabled)
+        XCTAssertEqual(decoded.alignmentSnapDegrees, AimSettings.default.alignmentSnapDegrees, accuracy: 1e-12)
     }
 
     func testDecodingClampsUnsafeStoredValues() throws {

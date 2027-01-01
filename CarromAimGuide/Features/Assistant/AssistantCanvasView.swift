@@ -102,7 +102,8 @@ struct AssistantCanvasView: View {
             selectedPocketIndex: session.selectedPocketIndex,
             aimAngle: session.aimAngle,
             solution: session.solution(settings: settings),
-            settings: settings
+            settings: settings,
+            isAlignmentLocked: session.alignmentLock != nil
         )
         return AimGuideBuilder.build(input, unit: 1 / layout.viewScale)
     }
@@ -140,7 +141,16 @@ struct AssistantCanvasView: View {
                     let raw = angle(from: striker.position, to: currentBoard)
                     if hasLastRawAngle {
                         let delta = GeometryMath.shortestAngleDelta(from: lastRawAngle, to: raw)
+                        let previousLock = session.alignmentLock
                         session.rotateAim(by: delta, settings: settings)
+                        let newLock = session.alignmentLock
+                        let wasLocked = previousLock != nil
+                        let sameTarget = previousLock?.coinID == newLock?.coinID && previousLock?.pocketIndex == newLock?.pocketIndex
+                        if newLock != nil && (!wasLocked || !sameTarget) {
+                            Haptics.select()
+                        } else if newLock == nil && wasLocked {
+                            Haptics.tap()
+                        }
                     }
                     lastRawAngle = raw
                     hasLastRawAngle = true

@@ -91,4 +91,100 @@ final class AutoCoachTests: XCTestCase {
         let notAStriker = CarromPiece(kind: .black, position: Vec2(500, 850), radius: 33)
         XCTAssertTrue(AutoCoach.recommend(striker: notAStriker, coins: [coin], pockets: pockets).isEmpty)
     }
+
+    // MARK: - Alignment assist
+
+    func testAlignmentAssistSnapsNearFeasiblePot() throws {
+        let striker = CarromPiece(kind: .striker, position: Vec2(763.1, 763.1), radius: 33)
+        let coin = CarromPiece(kind: .white, position: Vec2(300, 300), radius: 22)
+        let base = try XCTUnwrap(AutoCoach.recommend(striker: striker, coins: [coin], pockets: pockets, limit: 1).first)
+        let offset = GeometryMath.radians(fromDegrees: 3.0)
+        let snap = try XCTUnwrap(
+            AlignmentAssist.nearestSnap(
+                striker: striker,
+                coins: [coin],
+                pockets: pockets,
+                currentAimAngle: base.aimAngle + offset,
+                thresholdDegrees: 5.0
+            )
+        )
+        XCTAssertEqual(snap.coinID, coin.id)
+        XCTAssertEqual(snap.pocketIndex, base.pocketIndex)
+        XCTAssertEqual(snap.targetKind, .white)
+        XCTAssertLessThanOrEqual(abs(snap.deltaDegrees), 5.0 + 1e-9)
+        XCTAssertEqual(snap.deltaDegrees, -3.0, accuracy: 1e-6)
+        let residual = GeometryMath.shortestAngleDelta(from: snap.aimAngle, to: base.aimAngle)
+        XCTAssertEqual(residual, 0, accuracy: 1e-9)
+    }
+
+    func testAlignmentAssistReturnsNilWhenAimIsFarFromEveryPot() throws {
+        let striker = CarromPiece(kind: .striker, position: Vec2(763.1, 763.1), radius: 33)
+        let coin = CarromPiece(kind: .white, position: Vec2(300, 300), radius: 22)
+        let base = try XCTUnwrap(AutoCoach.recommend(striker: striker, coins: [coin], pockets: pockets, limit: 1).first)
+        let farAngle = base.aimAngle + GeometryMath.radians(fromDegrees: 25.0)
+        XCTAssertNil(
+            AlignmentAssist.nearestSnap(
+                striker: striker,
+                coins: [coin],
+                pockets: pockets,
+                currentAimAngle: farAngle,
+                thresholdDegrees: 5.0
+            )
+        )
+    }
+
+    func testAlignmentAssistHysteresisKeepsLockedCandidate() throws {
+        let striker = CarromPiece(kind: .striker, position: Vec2(763.1, 763.1), radius: 33)
+        let coin = CarromPiece(kind: .white, position: Vec2(300, 300), radius: 22)
+        let base = try XCTUnwrap(AutoCoach.recommend(striker: striker, coins: [coin], pockets: pockets, limit: 1).first)
+        let justOutside = base.aimAngle + GeometryMath.radians(fromDegrees: 6.5)
+
+        // Without a lock, 6.5° is outside the 5° window.
+        XCTAssertNil(
+            AlignmentAssist.nearestSnap(
+                striker: striker,
+                coins: [coin],
+                pockets: pockets,
+                currentAimAngle: justOutside,
+                thresholdDegrees: 5.0
+            )
+        )
+        // While locked, the hysteresis window (5° × 1.45) keeps it.
+        let locked = try XCTUnwrap(
+            AlignmentAssist.nearestSnap(
+                striker: striker,
+                coins: [coin],
+                pockets: pockets,
+                currentAimAngle: justOutside,
+                lockedCoinID: coin.id,
+                lockedPocketIndex: base.pocketIndex,
+                thresholdDegrees: 5.0
+            )
+        )
+        XCTAssertEqual(locked.coinID, coin.id)
+        XCTAssertEqual(locked.pocketIndex, base.pocketIndex)
+
+        // Well outside the hysteresis window it releases.
+        let far = base.aimAngle + GeometryMath.radians(fromDegrees: 12.0)
+        XCTAssertNil(
+            AlignmentAssist.nearestSnap(
+                striker: striker,
+                coins: [coin],
+                pockets: pockets,
+                currentAimAngle: far,
+                lockedCoinID: coin.id,
+                lockedPocketIndex: base.pocketIndex,
+                thresholdDegrees: 5.0
+            )
+        )
+    }
+
+    func testAlignmentAssistRejectsInvalidInputs() {
+        let striker = CarromPiece(kind: .striker, position: Vec2(500, 850), radius: 33)
+        let coin = CarromPiece(kind: .white, position: Vec2(300, 300), radius: 22)
+        XCTAssertNil(AlignmentAssist.nearestSnap(striker: striker, coins: [], pockets: pockets, currentAimAngle: 0))
+        XCTAssertNil(AlignmentAssist.nearestSnap(striker: striker, coins: [coin], pockets: [], currentAimAngle: 0))
+        XCTAssertNil(AlignmentAssist.nearestSnap(striker: striker, coins: [coin], pockets: pockets, currentAimAngle: 0, thresholdDegrees: 0))
+        XCTAssertNil(AlignmentAssist.nearestSnap(striker: striker, coins: [coin], pockets: pockets, currentAimAngle: .nan))
+    }
 }
